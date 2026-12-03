@@ -89,6 +89,7 @@ var edit: LineEdit
 var note := ""
 var dump := false
 var menu_ext: OaMenuExt = null   # Etap 298 (E10): nowe menu główne Rozszerzonego [rozszerzenie]
+var df_ext: OaDogfightExt = null   # Etap 299 (E10): ekran „Pojedynek” [rozszerzenie]
 var start_now := false
 
 func _ready() -> void:
@@ -238,6 +239,10 @@ func _ready() -> void:
 		menu_ext.show_behind_parent = true
 		menu_ext.test_no_net = OS.has_environment("OA_NO_NET")
 		add_child(menu_ext)
+		df_ext = OaDogfightExt.new(self)
+		df_ext.show_behind_parent = true
+		df_ext.visible = false
+		add_child(df_ext)
 		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
@@ -248,6 +253,7 @@ func _ready() -> void:
 	if startup and not Engine.has_meta("oa_frontend_started"):
 		# konstruktor menu głównego kończy się otwarciem MmLogin(0, 1) (0x409413…0x409433) [kod]
 		Engine.set_meta("oa_frontend_started", true)
+		OaDogfightExt.cleanup_temp()   # Etap 299: niezachowana mapa z generatora znika przy starcie gry (pkt 14)
 		_open_pilots()
 	elif screen == "pilots":   # --screen=pilots (test)
 		_open_pilots()
@@ -273,6 +279,17 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("dfext"):
+				_open_dogfight_ext()
+				if st.ends_with(":1"):
+					df_ext.tab = 1
+				if st.ends_with(":gen"):
+					df_ext.tab = 1
+					df_ext.kind = 4
+					df_ext.seed_value = 4821
+					df_ext.act("generate")
+					print("DFEXT wygenerowano %s, tymczasowa=%s" % [df_ext.sel_gen, df_ext.maps_meta.get("tymczasowa", "")])
+				print("DFEXT mapy=%d wybrana=%s" % [df_ext._levels().size(), df_ext._current()])
 			print("MENU_EXT rozmiar=%s/%s widoczne=%s aktywne=%s dziennik=%d (%s) pozycje=%d" % [menu_ext.size if menu_ext else Vector2.ZERO, size, menu_ext.visible if menu_ext else false,
 				menu_ext.active if menu_ext else false, menu_ext.log_entries.size() if menu_ext else 0,
 				menu_ext.log_source if menu_ext else "", OaMenuExt.ITEMS.size()])
@@ -502,6 +519,23 @@ func _menu_ext_sync() -> void:
 	menu_ext.visible = screen in MENU_EXT_SCREENS
 	menu_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "main" else Control.MOUSE_FILTER_IGNORE
 	menu_ext.active = screen == "main"
+	if df_ext:
+		df_ext.visible = screen == "dfext"
+		df_ext.active = screen == "dfext"
+		df_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "dfext" else Control.MOUSE_FILTER_IGNORE
+
+# Etap 299 (E10): nowy ekran „Pojedynek” z menu Rozszerzonego (pojedynek z botami bez sieci) [rozszerzenie]
+func _open_dogfight_ext() -> void:
+	if df_ext == null:
+		_open_dogfight()
+		return
+	df_levels.clear()
+	df_levels.assign(OaHouseLevel.all_levels())
+	df["net"] = 0
+	df_from_mm = false
+	screen = "dfext"
+	df_ext.open()
+	_menu_ext_sync()
 
 func _input(e: InputEvent) -> void:
 	# Etap 223: przycisk joysticka przy wierszu czekającym na klawisz w oknie Opcje (0x40d4a7) [kod]
@@ -554,10 +588,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := menu_ext != null and menu_ext.visible
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen == "dfext"
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif screen != "main":
+	elif screen != "main" and screen != "dfext":
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
@@ -1379,7 +1413,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			elif k == KEY_K: _activate_main(1)
 			elif k == KEY_O: _open_mmoptions()
 			elif k == KEY_S: _open_single()   # Etap 284 (E6): misja pojedyncza [rozszerzenie]
-			elif k == KEY_B: _open_dogfight()   # pojedynek z botami bez sieci [projekt własny; oryginał go nie ma]
+			elif k == KEY_B: _open_dogfight_ext()   # pojedynek z botami bez sieci [projekt własny; oryginał go nie ma]; Etap 299: nowy ekran
 			elif k == KEY_G: _start_generated()   # Etap 286 (E7): misja z generatora [rozszerzenie]
 			elif k == KEY_D: _activate_main(2)
 			elif k == KEY_M: _activate_main(5)

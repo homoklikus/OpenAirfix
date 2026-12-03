@@ -556,3 +556,23 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Testy: zrzuty `OA_MENU_SHOT` (PL / EN 1920×1080, 3440×1440, okno „O projekcie”, fokus klawiatury) w
   `work/pomiary/etap298/test`; `OA_OPT_TEST` 18/18, `OA_PL_TEST` 24/24; na PC przez MCP: logowanie → nowe menu →
   Pojedynek otwiera okno pojedynku.
+
+## Etap 299 — E10 (część 2): ekran „Pojedynek” (2026-12-03)
+
+- `godot/scripts/dogfight_ext.gd` (`OaDogfightExt`, dziedziczy rysowanie po `OaMenuExt`) — ekran wg makiety (pkt 14
+  ustaleń): zakładki **„Gotowe mapy”** (filtry Wszystkie / Z gry / Rozszerzony / Z edytora, siatka kart, przewijanie
+  kółkiem, strzałki) i **„Generator poziomów”** (6 rodzajów, trudność, ziarno z losowaniem, „Generuj”, podgląd,
+  „Zapisz mapę…” z nazwą gracza, lista „Zachowane mapy” z usuwaniem po potwierdzeniu, „Misja z celami” — dawny klawisz G);
+  wspólny panel ustawień (mapa, maszyna, boty, limit czasu, limit zestrzeleń, gra zespołowa, życia), „Wstecz”, „Start”.
+- Otwierany z menu („Pojedynek”, „Kontynuuj” po pojedynku) i klawiszem B. Okno „Ustawienie pojedynku” 640×480 zostaje
+  dla ustawień trybu z okna gry sieciowej.
+- Trwałość map z generatora: nowa mapa jest tymczasowa (do następnego generowania albo ponownego uruchomienia gry —
+  `OaDogfightExt.cleanup_temp()` przy starcie frontendu); zachowane w `user://Save/Levels/zachowane_mapy.json`
+  (plik → nazwa gracza, rodzaj, trudność, ziarno, data). Pliki zostają pod nazwą z generatora (`Gen_…`), bo świat domu
+  złożonego wskazuje je po nazwie. Przy pierwszym uruchomieniu dawne mapy `Gen_*` przechodzą do zachowanych (nic nie
+  znika). Usuwane są tylko pliki map `Gen_*` w katalogu użytkownika (`.level`, `.afs`, `_misja.afs`, `_teksty.json`,
+  `_dom.json`).
+- Miniatury: baseny — rendery własne; poziomy z gry — na razie rysunek domu w kolorze (podglądy z danych gry później,
+  tylko lokalnie).
+- Testy: zrzuty `OA_MENU_STATE=dfext` / `dfext:gen` (generuje „Basen tropikalny 4821”) w `work/pomiary/etap299/test`;
+  na PC przez MCP: menu → Pojedynek → Basen tropikalny, zmiana maszyny → Start → okno gracza w basenie tropikalnym.

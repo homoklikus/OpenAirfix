@@ -1,4 +1,4 @@
-# E10 — nowy interfejs Rozszerzonego: ustalenia (stan 2026-12-03, rano)
+# E10 — nowy interfejs Rozszerzonego: ustalenia (stan 2026-12-03, 16:20)
 
 Plik roboczy, spisany w chmurze, gdy PC użytkownika był wyłączony. Po powrocie: przenieść do `docs/ROZSZERZONA.md`
 (blok E10), pliki z listy „Do przeniesienia” wgrać do projektu, przetestować i wysłać na GitHub (zasada 5).
@@ -153,16 +153,29 @@ Hangar — przegląd dostępnych maszyn (pkt 16); Warsztat — pokój malowania,
 Technicznie (propozycja): nowe menu na zwykłym interfejsie Godota (Control), ostre w 3440×1440, układ dla 16:9 i 21:9,
 zamiast dzisiejszych ekranów 640×480 skalowanych w górę.
 
+## Makieta ekranu „Pojedynek” (2026-12-03 16:20)
+
+Druga plansza w tym samym artefakcie (`Pojedynek.dc.html`, 1920×1080, ustawienia: język, zakładka). Układ:
+- belka u góry: „◂ Menu główne”, tytuł „Pojedynek” z podtytułem, pilot;
+- zakładki **„Gotowe mapy”** / **„Generator poziomów”** (pkt 14) nad papierowym panelem;
+- „Gotowe mapy”: filtry Wszystkie / Z gry / Rozszerzony / Z edytora (z liczbą), siatka kart 4 × n: miniatura, znacznik
+  pochodzenia, nazwa, zaznaczenie złotą ramką; poziomy z gry w makiecie mają zastępczy rysunek domu (w grze: podgląd
+  renderowany lokalnie z danych gry — nie do repozytorium), baseny — rendery własne;
+- „Generator poziomów”: rodzaj mapy (6 kafli: dom z gry, dom złożony, basen, dom z basenem, basen tropikalny, dom
+  z basenem tropikalnym), trudność (łatwy / średni / trudny), ziarno z losowaniem, „Generuj”; podgląd wygenerowanej
+  mapy ze znacznikiem „TYMCZASOWA” i notką o trwałości, „Zapisz mapę…” (nazwa nadawana przez gracza, pkt 14), lista
+  „Zachowane mapy” (nazwa, rodzaj · trudność, data, usuń);
+- prawy panel „Ustawienia pojedynku” (wspólny dla obu zakładek): wybrana mapa, maszyna z podglądem, boty, limit czasu,
+  limit zestrzeleń, drużyny, życia, poziom botów; „Wstecz” i duży czerwony „Start”;
+- pasek podpowiedzi klawiszy u dołu (Tab, ← →, Enter, Esc).
+
 ## Otwarte sprawy
 
-- Dopracowanie makiety wg uwag użytkownika; potem wdrożenie jako blok E10 w grze.
+- Menu główne wdrożone (Etap 298). Makieta „Pojedynek” — czeka na uwagi użytkownika, potem wdrożenie.
 - Kampania „Pearl Harbor”: liczba misji — do ustalenia później.
 
-## Do przeniesienia na dysk (gdy PC będzie włączony)
+## Przeniesione na dysk
 
-Z chmury (`/mnt/user-data/outputs/e298/`):
-- `tools/modele/menu_tlo2.py`, `tools/modele/niebo.py` — render tła menu (Blender + obłoki PIL);
-- `tools/modele/spitfire.py`, `tools/modele/tekstury_spit.py` — własny Spitfire (tylko do renderów);
-- `work/pomiary/etap298/`: `AcSpitfireOA.glb`, `tlo3_c.png`, `tlo_menu2.png`, `tlo_menu_chatgpt.png` (oryginał tła);
-- ten plik → treść do `docs/ROZSZERZONA.md` (blok E10).
-Wcześniej wgrane: `tools/modele/menu_tlo.py`, `work/pomiary/etap298/tlo_menu.png`.
+2026-12-03 15:58: skrypty (`tools/modele/menu_tlo2.py`, `niebo.py`, `spitfire.py`, `tekstury_spit.py`), rendery
+(`work/pomiary/etap298/`) i ten plik (`docs/E10_INTERFEJS_USTALENIA.md`). Etap 298 (nowe menu główne w grze) —
+`docs/ROZSZERZONA.md`, commit bfc6038 na GitHubie.

@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 299,
+      "tytul": "Nowy ekran pojedynku",
+      "tytul_en": "New dogfight screen",
+      "opis": "Gotowe mapy i generator poziomów; mapy można zapisać pod własną nazwą.",
+      "opis_en": "Ready maps and a level generator; save maps under your own name.",
+      "obraz": "basen_tropikalny",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 298,
       "tytul": "Nowe menu główne",
       "tytul_en": "New main menu",
       "opis": "Ostre w każdej rozdzielczości, z dziennikiem projektu.",
       "opis_en": "Sharp at any resolution, with a project log.",
-      "obraz": "menu",
-      "nowe": true
+      "obraz": "menu"
     },
     {
       "data": "02.12.2026",

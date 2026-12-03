@@ -96,15 +96,18 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
+	_load_common()
+	_load_log()
+	if not test_no_net and _net_allowed():
+		_fetch_log()
+
+func _load_common() -> void:
 	bg = _tex(UI + "menu_tlo.png")
 	f_osw = _font("Oswald-Medium.ttf")
 	f_osw_b = _font("Oswald-SemiBold.ttf")
 	f_bar = _font("Barlow-Regular.ttf")
 	f_bar_b = _font("Barlow-SemiBold.ttf")
 	f_type = _font("SpecialElite-Regular.ttf")
-	_load_log()
-	if not test_no_net and _net_allowed():
-		_fetch_log()
 
 func _tex(p: String) -> Texture2D:
 	if ResourceLoader.exists(p):
@@ -293,13 +296,16 @@ func _icon(name: String, px: int, col: Color, fill := false, stroke := 1.7) -> T
 		return _icons[key]
 	var hexc := "#" + col.to_html(false)
 	var attrs := ('fill="%s"' % hexc) if fill else ('fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round"' % [hexc, stroke])
-	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="%s" %s/></svg>' % [ICON[name], attrs]
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="%s" %s/></svg>' % [_icon_path(name), attrs]
 	var im := Image.new()
 	var t: Texture2D = null
 	if im.load_svg_from_string(svg, px / 24.0) == OK:
 		t = ImageTexture.create_from_image(im)
 	_icons[key] = t
 	return t
+
+func _icon_path(name: String) -> String:
+	return String(ICON.get(name, ""))
 
 func _draw_icon(name: String, center: Vector2, px: int, col: Color, fill := false, stroke := 1.7) -> void:
 	var t := _icon(name, px, col, fill, stroke)
@@ -524,9 +530,10 @@ func _stats() -> Array:
 	]
 
 func _draw_footer() -> void:
-	var r := R(0, 984, 1920, 96)
+	# pasek na całą szerokość ekranu (także pasy boczne 21:9), treść w polu 16:9
+	var r := Rect2(Vector2(0, P(0, 984).y), Vector2(size.x, size.y - P(0, 984).y))
 	_metal(r, Color("1f2416"), 0)
-	draw_line(P(0, 984), P(1920, 984), Color("1f2416"), maxf(1.0, 3 * _s))
+	draw_line(Vector2(0, r.position.y), Vector2(size.x, r.position.y), Color("1f2416"), maxf(1.0, 3 * _s))
 	_italic(f_bar, P(30, 1022), L("OpenAirfix — wersja rozszerzona", "OpenAirfix — Extended"), fs(16), C_CREAM, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, Color.BLACK, 0.18)
 	var pilot := String(fe.get("pilot")) if fe else ""
 	var pl_txt := (L("Pilot: ", "Pilot: ") + pilot) if pilot != "" else L("Zaloguj pilota", "Log in a pilot")
@@ -695,11 +702,15 @@ func activate(i: int) -> void:
 		var last := _last()
 		match String(last.get("tryb", "")):
 			"pojedynek":
-				fe.call("_open_dogfight")
 				var lv := String(last.get("poziom", ""))
-				var lvls: Array = fe.get("df_levels")
+				var lvls: Array = OaHouseLevel.all_levels()
 				if lv != "" and lvls.has(lv):
 					fe.get("df")["level"] = lvls.find(lv)
+				fe.call("_open_dogfight_ext")
+				var dx = fe.get("df_ext")
+				if dx and lv.begins_with("Gen_"):
+					dx.tab = 1
+					dx.sel_gen = lv
 			"generator":
 				fe.call("_start_generated")
 			_:
@@ -712,7 +723,7 @@ func activate(i: int) -> void:
 		"kampania": fe.call("_activate_main", 1)
 		"misje": fe.call("_toast", L("Pojedyncze misje ze scenariuszem — wkrótce. Powtórka misji kampanii: klawisz S.",
 			"Scenario missions — coming soon. Replay campaign missions: key S."))
-		"pojedynek": fe.call("_open_dogfight")
+		"pojedynek": fe.call("_open_dogfight_ext")
 		"siec": fe.call("_activate_main", 2)
 		"hangar": fe.call("_toast", L("Hangar (przegląd maszyn) — wkrótce.", "Hangar (aircraft overview) — coming soon."))
 		"warsztat": fe.call("_activate_main", 5)
