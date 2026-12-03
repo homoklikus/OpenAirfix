@@ -3,8 +3,9 @@
 # Wg makiety (docs/E10_INTERFEJS_USTALENIA.md, pkt 12–13): lista kampanii (Alianci, Oś; Pearl Harbor — wkrótce),
 # misje wybranej kampanii 1–10 (ukończone z medalem — można powtórzyć, następna, zablokowane), odprawa wybranej misji
 # (nazwa, tekst, cele, maszyny dozwolone w misji) i start. Dane misji z plików odpraw gry gracza (frontend.briefing,
-# Game/Missions/Briefing/<strona><n>.brf) — w czasie gry, nic nie trafia do repozytorium. „Pełna odprawa” otwiera
-# oryginalną książkę odprawy (ekran „brief”), z której Esc wraca tutaj. Postęp jak w oryginale (profil pilota:
+# Game/Missions/Briefing/<strona><n>.brf) — w czasie gry, nic nie trafia do repozytorium. „Pełna odprawa” (Etap 307)
+# to widok w stylu E10 zamiast starej książki odprawy: cały tekst (TEXT + TXT2), zdjęcia z odnośników <img 'nazwa'>
+# (klik w podkreślony tekst zmienia zdjęcie, na start pierwszy odnośnik — jak w oryginale), cele i wybór maszyny. Postęp jak w oryginale (profil pilota:
 # ALMI / AXMI), start przez frontend._start (te same argumenty misji co ekran wyboru misji).
 extends OaMenuExt
 class_name OaCampaignExt
@@ -28,6 +29,10 @@ var sel := 1
 var brief_scroll := 0
 var _zones: Array = []
 var _hz := -1
+var full := false          # Etap 307: pełna odprawa w stylu E10
+var full_scroll := 0
+var full_photo := ""
+var _full_first := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -43,6 +48,7 @@ func open(side := "") -> void:
 	camp = 1 if side == "axis" else 0
 	sel = _max(camp)
 	brief_scroll = 0
+	full = false
 	queue_redraw()
 
 func _sd(c: int) -> String:
@@ -109,9 +115,12 @@ func _draw() -> void:
 	_draw_bg()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.09, 0.05, 0.66))
 	_draw_top()
-	_draw_camps()
-	_draw_missions()
-	_draw_brief()
+	if full and camp <= 1:
+		_draw_full()
+	else:
+		_draw_camps()
+		_draw_missions()
+		_draw_brief()
 	_draw_keys()
 
 func _draw_top() -> void:
@@ -276,6 +285,186 @@ func _draw_brief() -> void:
 	_btn(R(1242, 874, 236, 76), L("Pełna odprawa", "Full briefing"), "fullbrief", false, 22, "bookb")
 	_btn(R(1492, 874, 360, 76), L("Start misji", "Start mission"), "start", true, 32, "play")
 
+# ------------------------------------------------------------------ pełna odprawa (Etap 307)
+
+# Tekst odprawy → słowa [tekst, odnośnik, sklejone z poprzednim]; "\n" — nowy wiersz. Odnośniki stronicowania
+# (next_page / prev_page) usuwane razem z treścią — w nowym widoku tekst jest przewijany, nie stronicowany.
+func _rich_tokens(s: String) -> Array:
+	var re := RegEx.new()
+	re.compile("<img\\s*'(next_page|prev_page)'>.*?</img>")
+	s = re.sub(s, "", true).replace("\r", "").replace("<br>", "\n")
+	var out := []
+	var link := ""
+	var glue := false
+	re.compile("<img\\s*'([^']*)'>|</img>|\\n|[^<\\n]+|<")
+	for m in re.search_all(s):
+		var t := m.get_string()
+		if t.begins_with("<img"):
+			link = m.get_string(1)
+		elif t == "</img>":
+			link = ""
+		elif t == "\n":
+			out.append(["\n", "", false])
+			glue = false
+		else:
+			var g := glue and not t.begins_with(" ")
+			for w in t.split(" ", false):
+				out.append([w, link, g])
+				g = false
+				if link != "" and _full_first == "":
+					_full_first = link
+			glue = not t.ends_with(" ")
+	return out
+
+func _rich_lines(tokens: Array, f: Font, px: int, w: float) -> Array:
+	var lines: Array = [[]]
+	var x := 0.0
+	var sp := f.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	for t in tokens:
+		if t[0] == "\n":
+			lines.append([])
+			x = 0.0
+			continue
+		var tw := f.get_string_size(String(t[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var cur: Array = lines[-1]
+		var gap := 0.0 if (t[2] or cur.is_empty()) else sp
+		if not cur.is_empty() and not t[2] and x + gap + tw > w:
+			lines.append([])
+			cur = lines[-1]
+			x = 0.0
+			gap = 0.0
+		cur.append([x + gap, String(t[0]), String(t[1]), tw])
+		x += gap + tw
+	while lines.size() > 1 and (lines[-1] as Array).is_empty():
+		lines.pop_back()
+	return lines
+
+func _rich_draw_line(line: Array, pos: Vector2, f: Font, px: int, col: Color, lcol: Color) -> void:
+	var prev_link := ""
+	var prev_end := 0.0
+	for it in line:
+		var x0: float = it[0]
+		var tw: float = it[3]
+		var link: String = it[2]
+		if link != "":
+			var ux := prev_end if prev_link == link else x0
+			var r := Rect2(pos + Vector2(ux, -px * 0.95), Vector2(x0 + tw - ux, px * 1.3))
+			_z(r, "photo", link)
+			if link == _cur_photo():
+				draw_rect(r, Color(1.0, 0.86, 0.35, 0.28))
+			elif _hot("photo", link):
+				draw_rect(r, Color(1.0, 0.95, 0.7, 0.18))
+			draw_line(pos + Vector2(ux, px * 0.22), pos + Vector2(x0 + tw, px * 0.22), lcol, maxf(1.0, 2 * _s))
+		_text(f, pos + Vector2(x0, 0), String(it[1]), px, col)
+		prev_link = link
+		prev_end = x0 + tw
+
+func _cur_photo() -> String:
+	return full_photo if full_photo != "" else _full_first
+
+func _draw_full() -> void:
+	var b := _brief(camp, sel)
+	_full_first = ""
+	var body := _rich_tokens(String(b.get("TEXT", "")))
+	var t2 := String(b.get("TXT2", ""))
+	if t2.strip_edges() != "":
+		body.append(["\n", "", false])
+		body.append(["\n", "", false])
+		body.append_array(_rich_tokens(t2))
+	var prim := _rich_tokens(String(b.get("PRIM", "")))
+	var scnd := _rich_tokens(String(b.get("SCND", "")))
+	var done := sel < _max(camp) or _done_all(camp)
+	# kartka z opisem misji
+	var pr := R(60, 136, 900, 814)
+	_shadow(pr, 12)
+	_paper(pr)
+	_text(f_type, pr.position + Vector2(36, 46) * _s, "%s %d · %s" % [L("MISJA", "MISSION"), sel, L(CAMPS[camp][1], CAMPS[camp][2]).to_upper()], fs(16), Color("6a6248"))
+	var stamp := L("UKOŃCZONA", "COMPLETED") if done else L("ŚCIŚLE TAJNE", "TOP SECRET")
+	var sw := f_type.get_string_size(stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, fs(18)).x
+	var sr := Rect2(Vector2(pr.end.x - sw - 56 * _s, pr.position.y + 22 * _s), Vector2(sw + 24 * _s, 32 * _s))
+	draw_rect(sr, C_RED, false, maxf(1.0, 2 * _s))
+	_text(f_type, sr.position + Vector2(12, 23) * _s, stamp, fs(18), C_RED)
+	_text(f_type, pr.position + Vector2(36, 100) * _s, _clip(f_type, _title(sel), fs(34), 820 * _s), fs(34), C_INK)
+	draw_line(pr.position + Vector2(36, 118) * _s, pr.position + Vector2(864, 118) * _s, Color("a8976a"), maxf(1.0, 2 * _s))
+	var lines := _rich_lines(body, f_type, fs(20), 828 * _s)
+	if lines.size() == 1 and (lines[0] as Array).is_empty():
+		lines = [[[0.0, L("Brak odprawy w danych gry.", "No briefing in the game data."), "", 0.0]]]
+	var per := int(640 / 31)
+	full_scroll = clampi(full_scroll, 0, maxi(0, lines.size() - per))
+	for i in mini(per, lines.size() - full_scroll):
+		_rich_draw_line(lines[full_scroll + i], pr.position + Vector2(36, 160 + i * 31) * _s, f_type, fs(20), C_INK, Color("7373be"))
+	if lines.size() > per:
+		_text(f_bar, Vector2(pr.end.x - 300 * _s, pr.end.y - 16 * _s), L("kółko myszy — dalej (%d/%d)", "mouse wheel — more (%d/%d)") % [mini(full_scroll + per, lines.size()), lines.size()], fs(14), Color("6a6248"))
+	# zdjęcie (pierwszy odnośnik albo kliknięty)
+	var ph := _cur_photo()
+	var fr := R(1000, 160, 600, 420)
+	var tex: Texture2D = OaUi.tex("Graphics/Frontend/MissionBriefing/" + ph) if ph != "" else null
+	draw_set_transform(fr.get_center(), -0.03, Vector2.ONE)
+	var lr := Rect2(-fr.size * 0.5, fr.size)
+	draw_rect(Rect2(lr.position + Vector2(8, 10) * _s, lr.size), Color(0, 0, 0, 0.4))
+	draw_rect(lr, Color("efeadb"))
+	var ir := lr.grow(-16 * _s)
+	draw_rect(ir, Color("2a2a26"))
+	if tex:
+		# obrazek odprawy 256×128 to wycinek starej kartki: zdjęcie w (40, 7) 174×115, obok brzegi papieru i biurka
+		# [pomiar: jasność kolumn i wierszy 4 obrazków] — rysowany tylko środek, przycięty do proporcji ramki
+		var ts := tex.get_size() / Vector2(256, 128)
+		var src := Rect2(Vector2(40, 7) * ts, Vector2(174, 115) * ts)
+		var want := ir.size.x / ir.size.y
+		if src.size.x / src.size.y > want:
+			var nw := src.size.y * want
+			src = Rect2(src.position + Vector2((src.size.x - nw) * 0.5, 0), Vector2(nw, src.size.y))
+		else:
+			var nh := src.size.x / want
+			src = Rect2(src.position + Vector2(0, (src.size.y - nh) * 0.5), Vector2(src.size.x, nh))
+		draw_texture_rect_region(tex, ir, src)
+	else:
+		_text(f_type, Vector2(ir.position.x, ir.get_center().y), L("brak zdjęcia", "no photo"), fs(20), Color("c8bf9f"), HORIZONTAL_ALIGNMENT_CENTER, ir.size.x)
+	# spinacz
+	var cp := lr.position + Vector2(60, -14) * _s
+	draw_rect(Rect2(cp, Vector2(22, 70) * _s), Color("8fa0a8"), false, maxf(1.0, 3 * _s))
+	draw_rect(Rect2(cp + Vector2(5, 6) * _s, Vector2(12, 50) * _s), Color("8fa0a8"), false, maxf(1.0, 2.5 * _s))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_text(f_bar, P(1000, 624), L("Kliknij podkreślony tekst, aby zobaczyć inne zdjęcie.", "Click underlined text to see another photo."), fs(14), Color("c8bf9f"))
+	# maszyna
+	var mr := R(1630, 146, 250, 450)
+	_shadow(mr, 10)
+	_metal(mr)
+	var airs: Array = b.get("AIRS", [])
+	var ac := String(fe.get("aircraft")) if fe else ""
+	if not airs.has(ac) and not airs.is_empty():
+		ac = String(b.get("SELA", airs[0]))
+		fe.set("aircraft", ac)
+	_text(f_bar_b, P(1652, 186), L("MASZYNA", "AIRCRAFT"), fs(14), Color("c8bf9f"))
+	_draw_icon("plane", P(1755, 290), fs(110), Color("ece0bb"), false, 1.4)
+	var an := String(fe.call("_ac_name", ac)) if fe and ac != "" else "—"
+	var al := _wrap(f_osw_b, an, fs(26), 210 * _s)
+	for k in mini(3, al.size()):
+		_text(f_osw_b, P(1640, 420 + k * 34), al[k], fs(26), Color("f3e5bd"), HORIZONTAL_ALIGNMENT_CENTER, 230 * _s)
+	if airs.size() > 1:
+		_text(f_bar, P(1640, 530), "%d %s" % [airs.size(), L("do wyboru", "available")], fs(14), Color("c8bf9f"), HORIZONTAL_ALIGNMENT_CENTER, 230 * _s)
+		for side in [-1, 1]:
+			var bb := R(1652 if side < 0 else 1820, 548, 38, 34)
+			_z(bb, "ac", side)
+			draw_rect(bb, Color("6a7650") if _hot("ac", side) else Color("4a5436"))
+			_text(f_bar_b, bb.position + Vector2(0, 25) * _s, "‹" if side < 0 else "›", fs(22), Color("ece0bb"), HORIZONTAL_ALIGNMENT_CENTER, bb.size.x)
+	# cele
+	var gr := R(1000, 646, 880, 210)
+	_shadow(gr, 10)
+	_metal(gr)
+	var y := 680.0
+	for g in [["goal", L("CELE GŁÓWNE", "PRIMARY GOALS"), prim], ["goal2", L("CELE POBOCZNE", "SECONDARY GOALS"), scnd]]:
+		var gl := _rich_lines(g[2], f_bar, fs(17), 790 * _s)
+		if gl.size() == 1 and (gl[0] as Array).is_empty():
+			continue
+		_draw_icon(String(g[0]), P(1030, y - 6), fs(24), Color("e3c97e"), false, 1.8)
+		_text(f_bar_b, P(1056, y), g[1], fs(14), Color("c8bf9f"))
+		for k in mini(3, gl.size()):
+			_rich_draw_line(gl[k], P(1056, y + 26 + k * 23), f_bar, fs(17), C_CREAM, Color("9fb0e8"))
+		y += 40 + 23 * mini(3, gl.size()) + 8
+	_btn(R(1000, 874, 300, 76), L("Wróć", "Back"), "fullback", false, 24, "back")
+	_btn(R(1520, 874, 360, 76), L("Start misji", "Start mission"), "start", true, 32, "play")
+
 func _wrap(f: Font, s: String, px: int, w: float) -> Array:
 	var out := []
 	for para in s.split("\n"):
@@ -295,7 +484,10 @@ func _draw_keys() -> void:
 	_metal(r, Color("1f2416"), 0)
 	draw_line(Vector2(0, r.position.y), Vector2(size.x, r.position.y), Color("1f2416"), maxf(1.0, 3 * _s))
 	var x := 40.0
-	for k in [["↑ ↓", L("misja", "mission")], ["Tab", L("kampania", "campaign")], ["← →", L("maszyna", "aircraft")], ["Enter", "Start"], ["Esc", L("powrót do menu", "back to menu")]]:
+	var keys := [["↑ ↓", L("misja", "mission")], ["Tab", L("kampania", "campaign")], ["← →", L("maszyna", "aircraft")], ["Enter", "Start"], ["Esc", L("powrót do menu", "back to menu")]]
+	if full:
+		keys = [["↑ ↓", L("przewijanie", "scroll")], ["← →", L("maszyna", "aircraft")], ["Enter", "Start"], ["Esc", L("powrót do kampanii", "back to campaign")]]
+	for k in keys:
 		var kw := f_bar_b.get_string_size(k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs(15)).x / _s + 18
 		var kr := R(x, 1028, kw, 30)
 		draw_rect(kr, Color("2b3122"))
@@ -322,7 +514,10 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed:
 		accept_event()
 		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			brief_scroll += -2 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 2
+			if full:
+				full_scroll += -2 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 2
+			else:
+				brief_scroll += -2 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 2
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			var h := _zone_at(e.position)
 			if h >= 0:
@@ -336,9 +531,11 @@ func _nav(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB:
 		act("camp", (camp + 1) % 2)
 	elif e.is_action_pressed("ui_cancel"):
-		act("back")
+		act("fullback" if full else "back")
 	elif e.is_action_pressed("ui_accept"):
 		act("start")
+	elif full and (e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down")):
+		full_scroll += -2 if e.is_action_pressed("ui_up") else 2
 	elif e.is_action_pressed("ui_up"):
 		act("mission", maxi(1, sel - 1))
 	elif e.is_action_pressed("ui_down"):
@@ -363,6 +560,8 @@ func _sync_fe() -> void:
 func act(a: String, arg = null) -> void:
 	if fe == null:
 		return
+	if OS.has_environment("OA_MENU_LOG"):
+		print("KAMPEXT akcja %s %s" % [a, str(arg)])
 	match a:
 		"back":
 			fe.set("screen", "main")
@@ -389,9 +588,13 @@ func act(a: String, arg = null) -> void:
 		"fullbrief":
 			if camp <= 1:
 				_sync_fe()
-				fe.set("page", 0)
-				fe.set("kamp_from_ext", true)
-				fe.set("screen", "brief")
+				full = true
+				full_scroll = 0
+				full_photo = ""
+		"fullback":
+			full = false
+		"photo":
+			full_photo = String(arg)
 		"start":
 			if camp > 1:
 				return

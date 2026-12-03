@@ -1,124 +1,134 @@
 {
-  "opis": "Dziennik projektu OpenAirfix Rozszerzony — tylko aktualizacje wersji rozszerzonej (pkt 23 w docs/E10_INTERFEJS_USTALENIA.md). Najnowsze na górze; gra pokazuje 4 pierwsze. Pole obraz: miniatura z godot/assets/rozszerzenie/ui/dziennik/<obraz>.png (264×120); brak pliku = ikona.",
-  "wersja": 1,
-  "wpisy": [
-    {
-      "data": "03.12.2026",
-      "etap": 306,
-      "tytul": "Warsztat",
-      "tytul_en": "Workshop",
-      "opis": "Kamuflaż i trzy naklejki na podglądzie 3D, zapis jako Twoja maszyna.",
-      "opis_en": "Camouflage and three stickers on a 3D preview, saved as your aircraft.",
-      "obraz": "f16",
-      "nowe": true
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 305,
-      "tytul": "Nowy ekran pilotów",
-      "tytul_en": "New pilots screen",
-      "opis": "Logowanie, nowy pilot ze zdjęciem i karta pilota ze statystykami i medalami.",
-      "opis_en": "Log in, enlist a pilot with a photo, and a pilot card with stats and medals.",
-      "obraz": "menu"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 304,
-      "tytul": "Nowa gra sieciowa",
-      "tytul_en": "New multiplayer screen",
-      "opis": "Załóż grę lub dołącz z listy serwerów — baseny działają też w sieci.",
-      "opis_en": "Host or join from the server list — pools now work online too.",
-      "obraz": "kryty_basen"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 303,
-      "tytul": "Śmigłowiec jak dron",
-      "tytul_en": "Helicopter like a drone",
-      "opis": "Zawis po puszczeniu drążków, lot w bok i obrót — klawiatura, pad i joystick.",
-      "opis_en": "Hover when sticks are released, strafe and yaw — keyboard, gamepad and joystick.",
-      "obraz": "smiglowce"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 302,
-      "tytul": "Nowe ustawienia",
-      "tytul_en": "New settings",
-      "opis": "Gra, obraz, dźwięk i sterowanie w jednym ekranie — zmiany zapisują się od razu.",
-      "opis_en": "Game, graphics, sound and controls on one screen — changes save immediately.",
-      "obraz": "menu"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 301,
-      "tytul": "Hangar",
-      "tytul_en": "Hangar",
-      "opis": "Przegląd wszystkich 17 maszyn: obracany model, osiągi, kamuflaże i lot jednym kliknięciem.",
-      "opis_en": "All 17 aircraft: rotating model, performance, camouflages and one-click flight.",
-      "obraz": "f16"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 300,
-      "tytul": "Nowy ekran kampanii",
-      "tytul_en": "New campaign screen",
-      "opis": "Lista kampanii, misje z postępem i odprawa obok — ukończone misje można powtórzyć.",
-      "opis_en": "Campaign list, missions with progress and the briefing alongside; replay completed missions.",
-      "obraz": "menu"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 299,
-      "tytul": "Nowy ekran pojedynku",
-      "tytul_en": "New dogfight screen",
-      "opis": "Gotowe mapy i generator poziomów; mapy można zapisać pod własną nazwą.",
-      "opis_en": "Ready maps and a level generator; save maps under your own name.",
-      "obraz": "basen_tropikalny"
-    },
-    {
-      "data": "03.12.2026",
-      "etap": 298,
-      "tytul": "Nowe menu główne",
-      "tytul_en": "New main menu",
-      "opis": "Ostre w każdej rozdzielczości, z dziennikiem projektu.",
-      "opis_en": "Sharp at any resolution, with a project log.",
-      "obraz": "menu"
-    },
-    {
-      "data": "02.12.2026",
-      "etap": 295,
-      "tytul": "Basen tropikalny",
-      "tytul_en": "Tropical pool",
-      "opis": "Wieża do skoków, wyspy z palmami, brodzik.",
-      "opis_en": "Diving tower, palm islands, paddling pool.",
-      "obraz": "basen_tropikalny"
-    },
-    {
-      "data": "02.12.2026",
-      "etap": 294,
-      "tytul": "Kryty basen",
-      "tytul_en": "Indoor pool",
-      "opis": "Nowe pomieszczenie z wodą do pojedynków.",
-      "opis_en": "A new room with water for dogfights.",
-      "obraz": "kryty_basen"
-    },
-    {
-      "data": "02.12.2026",
-      "etap": 293,
-      "tytul": "F-16 Fighting Falcon",
-      "tytul_en": "F-16 Fighting Falcon",
-      "opis": "Odrzutowiec z polską szachownicą.",
-      "opis_en": "A jet fighter in Polish markings.",
-      "obraz": "f16"
-    },
-    {
-      "data": "02.12.2026",
-      "etap": 291,
-      "tytul": "Śmigłowce",
-      "tytul_en": "Helicopters",
-      "opis": "Hoverfly i Kolibri — model lotu i boty.",
-      "opis_en": "Hoverfly and Kolibri — flight model and bots.",
-      "obraz": "smiglowce"
-    }
-  ]
+ "opis": "Dziennik projektu OpenAirfix Rozszerzony — tylko aktualizacje wersji rozszerzonej (pkt 23 w docs/E10_INTERFEJS_USTALENIA.md). Najnowsze na górze; gra pokazuje 4 pierwsze. Pole obraz: miniatura z godot/assets/rozszerzenie/ui/dziennik/<obraz>.png (264×120); brak pliku = ikona.",
+ "wersja": 1,
+ "wpisy": [
+  {
+   "data": "03.12.2026",
+   "etap": 307,
+   "tytul": "Nowa odprawa",
+   "tytul_en": "New briefing",
+   "opis": "Pełna odprawa kampanii w nowym stylu: cały tekst, zdjęcia z odnośników, cele i maszyna.",
+   "opis_en": "Full campaign briefing in the new style: whole text, photos from links, goals and aircraft.",
+   "obraz": "menu",
+   "nowe": true
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 306,
+   "tytul": "Warsztat",
+   "tytul_en": "Workshop",
+   "opis": "Kamuflaż i trzy naklejki na podglądzie 3D, zapis jako Twoja maszyna.",
+   "opis_en": "Camouflage and three stickers on a 3D preview, saved as your aircraft.",
+   "obraz": "f16",
+   "nowe": true
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 305,
+   "tytul": "Nowy ekran pilotów",
+   "tytul_en": "New pilots screen",
+   "opis": "Logowanie, nowy pilot ze zdjęciem i karta pilota ze statystykami i medalami.",
+   "opis_en": "Log in, enlist a pilot with a photo, and a pilot card with stats and medals.",
+   "obraz": "menu"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 304,
+   "tytul": "Nowa gra sieciowa",
+   "tytul_en": "New multiplayer screen",
+   "opis": "Załóż grę lub dołącz z listy serwerów — baseny działają też w sieci.",
+   "opis_en": "Host or join from the server list — pools now work online too.",
+   "obraz": "kryty_basen"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 303,
+   "tytul": "Śmigłowiec jak dron",
+   "tytul_en": "Helicopter like a drone",
+   "opis": "Zawis po puszczeniu drążków, lot w bok i obrót — klawiatura, pad i joystick.",
+   "opis_en": "Hover when sticks are released, strafe and yaw — keyboard, gamepad and joystick.",
+   "obraz": "smiglowce"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 302,
+   "tytul": "Nowe ustawienia",
+   "tytul_en": "New settings",
+   "opis": "Gra, obraz, dźwięk i sterowanie w jednym ekranie — zmiany zapisują się od razu.",
+   "opis_en": "Game, graphics, sound and controls on one screen — changes save immediately.",
+   "obraz": "menu"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 301,
+   "tytul": "Hangar",
+   "tytul_en": "Hangar",
+   "opis": "Przegląd wszystkich 17 maszyn: obracany model, osiągi, kamuflaże i lot jednym kliknięciem.",
+   "opis_en": "All 17 aircraft: rotating model, performance, camouflages and one-click flight.",
+   "obraz": "f16"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 300,
+   "tytul": "Nowy ekran kampanii",
+   "tytul_en": "New campaign screen",
+   "opis": "Lista kampanii, misje z postępem i odprawa obok — ukończone misje można powtórzyć.",
+   "opis_en": "Campaign list, missions with progress and the briefing alongside; replay completed missions.",
+   "obraz": "menu"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 299,
+   "tytul": "Nowy ekran pojedynku",
+   "tytul_en": "New dogfight screen",
+   "opis": "Gotowe mapy i generator poziomów; mapy można zapisać pod własną nazwą.",
+   "opis_en": "Ready maps and a level generator; save maps under your own name.",
+   "obraz": "basen_tropikalny"
+  },
+  {
+   "data": "03.12.2026",
+   "etap": 298,
+   "tytul": "Nowe menu główne",
+   "tytul_en": "New main menu",
+   "opis": "Ostre w każdej rozdzielczości, z dziennikiem projektu.",
+   "opis_en": "Sharp at any resolution, with a project log.",
+   "obraz": "menu"
+  },
+  {
+   "data": "02.12.2026",
+   "etap": 295,
+   "tytul": "Basen tropikalny",
+   "tytul_en": "Tropical pool",
+   "opis": "Wieża do skoków, wyspy z palmami, brodzik.",
+   "opis_en": "Diving tower, palm islands, paddling pool.",
+   "obraz": "basen_tropikalny"
+  },
+  {
+   "data": "02.12.2026",
+   "etap": 294,
+   "tytul": "Kryty basen",
+   "tytul_en": "Indoor pool",
+   "opis": "Nowe pomieszczenie z wodą do pojedynków.",
+   "opis_en": "A new room with water for dogfights.",
+   "obraz": "kryty_basen"
+  },
+  {
+   "data": "02.12.2026",
+   "etap": 293,
+   "tytul": "F-16 Fighting Falcon",
+   "tytul_en": "F-16 Fighting Falcon",
+   "opis": "Odrzutowiec z polską szachownicą.",
+   "opis_en": "A jet fighter in Polish markings.",
+   "obraz": "f16"
+  },
+  {
+   "data": "02.12.2026",
+   "etap": 291,
+   "tytul": "Śmigłowce",
+   "tytul_en": "Helicopters",
+   "opis": "Hoverfly i Kolibri — model lotu i boty.",
+   "opis_en": "Hoverfly and Kolibri — flight model and bots.",
+   "obraz": "smiglowce"
+  }
+ ]
 }

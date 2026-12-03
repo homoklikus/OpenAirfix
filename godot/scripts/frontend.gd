@@ -342,9 +342,14 @@ func _ready() -> void:
 				await get_tree().process_frame
 				print("HANGAR maszyna=%s kamuflaże=%d model=%s" % [hangar_ext._type(), hangar_ext.skins.size(), hangar_ext.model != null])
 			elif st.begins_with("kamp"):
-				_open_campaign_ext("axis" if st.ends_with(":axis") else "allied")
+				_open_campaign_ext("axis" if st.contains(":axis") else "allied")
 				if st.ends_with(":3"):
 					camp_ext.act("mission", 1)
+				if st.contains(":full"):   # Etap 307: pełna odprawa
+					camp_ext.act("mission", 1)
+					camp_ext.act("fullbrief")
+					if st.ends_with(":p2"):   # wybrany odnośnik „farby” (cel główny)
+						camp_ext.act("photo", "pickup_paint")
 				print("KAMPEXT strona=%s wybrana=%d maks=%d samolot=%s" % [side, camp_ext.sel, camp_ext._max(camp_ext.camp), aircraft])
 			elif st.begins_with("dfext"):
 				_open_dogfight_ext()

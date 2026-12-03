@@ -682,3 +682,14 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   Zapisz → Edytor naklejek → pokój malowania → Wyjście → Tak → z powrotem w Warsztacie z zapisanymi naklejkami.
 - **Etap 306b:** pole „Nazwa serwera” w zakładce „Załóż grę” (zmienna `gamename` jak w oknie MmMultiplayer, do 31 znaków;
   puste — pseudonim pilota); test na PC przez MCP: wpisanie nazwy, potem wyczyszczenie.
+
+## Etap 307 — pełna odprawa kampanii w stylu E10 (2026-12-03)
+- Przycisk „Pełna odprawa” na ekranie „Kampania” nie otwiera już starej książki odprawy (640×480, ekran `brief`),
+  tylko widok E10 w `campaign_ext.gd` (`full`, `_draw_full`): kartka z całym tekstem (TEXT + TXT2, przewijanie kółkiem
+  i ↑↓; odnośniki stronicowania usunięte), zdjęcie w ramce, karta maszyny (‹ ›), cele główne i poboczne, Wróć / Start misji.
+- Odnośniki `<img 'nazwa'>…</img>` są podkreślone i klikalne w opisie i w celach; klik zmienia zdjęcie, na start pierwszy
+  odnośnik (jak w oryginale). Obrazek odprawy 256×128 to wycinek starej kartki — rysowany tylko obszar zdjęcia
+  (40, 7) 174×115 [pomiar: jasność kolumn/wierszy 4 obrazków], przycięty do proporcji ramki.
+- Powrót z misji kampanii trafiał już wcześniej do ekranu „Kampania” (Etap 300) — bez zmian.
+- Test: `OA_MENU_STATE=kamp:full`, `kamp:axis:full`, `kamp:full:p2` (wybrany odnośnik „farby”), zrzuty `work/pomiary/etap307/`.
+- Stara książka odprawy zostaje tylko w Classic i przy `OA_OLD_MENU`.
