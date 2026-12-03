@@ -1,4 +1,4 @@
-# E10 — nowy interfejs Rozszerzonego: ustalenia (stan 2026-12-03, 16:20)
+# E10 — nowy interfejs Rozszerzonego: ustalenia (stan 2026-12-03, 17:05)
 
 Plik roboczy, spisany w chmurze, gdy PC użytkownika był wyłączony. Po powrocie: przenieść do `docs/ROZSZERZONA.md`
 (blok E10), pliki z listy „Do przeniesienia” wgrać do projektu, przetestować i wysłać na GitHub (zasada 5).
@@ -169,9 +169,20 @@ Druga plansza w tym samym artefakcie (`Pojedynek.dc.html`, 1920×1080, ustawieni
   limit zestrzeleń, drużyny, życia, poziom botów; „Wstecz” i duży czerwony „Start”;
 - pasek podpowiedzi klawiszy u dołu (Tab, ← →, Enter, Esc).
 
+## Makieta ekranu „Kampania” (2026-12-03 17:05)
+
+Trzecia plansza (`Kampania.dc.html`). Ekran „Pojedynek” wdrożony w Etapie 299 (start bez okna „Ustawienia gracza”).
+- lewa kolumna: **lista kampanii** (pkt 12) — karty z kokardą, opisem i paskiem postępu: Alianci, Oś (oryginalne),
+  Pearl Harbor (Rozszerzony, „WKRÓTCE”, liczba misji do ustalenia);
+- środek (papier): **misje wybranej kampanii** 1–10 — ukończone (medal, można powtórzyć — dawna „Misja pojedyncza”,
+  pkt 13), następna (zielona), zablokowane (kłódka); tytuły i odprawy w grze z danych gry gracza;
+- prawa kolumna: **odprawa** wybranej misji — „teczka” z tekstem odprawy (maszynopis, pieczątka), cele / czas / medal,
+  maszyna dozwolona w misji (z odprawy), „Pełna odprawa” (oryginalna książka odprawy ze zdjęciami) i „Start misji”;
+- pasek klawiszy (↑ ↓ misja, Tab kampania, Enter, Esc).
+
 ## Otwarte sprawy
 
-- Menu główne wdrożone (Etap 298). Makieta „Pojedynek” — czeka na uwagi użytkownika, potem wdrożenie.
+- Menu główne (Etap 298) i „Pojedynek” (Etap 299) wdrożone. Makieta „Kampania” — czeka na uwagi użytkownika.
 - Kampania „Pearl Harbor”: liczba misji — do ustalenia później.
 
 ## Przeniesione na dysk

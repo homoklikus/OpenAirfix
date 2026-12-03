@@ -582,3 +582,17 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   map to teraz zrzuty z gry (aktualny wygląd), nie stare podglądy z Blendera: `OA_NO_HUD=1` (nowy przełącznik testowy —
   zrzut bez HUD), `OA_CAM_POS` / `OA_CAM_LOOK`, `--bots=0`; źródła w `work/pomiary/etap299/min`. (3) Frontend przekazuje
   mysz do nowych ekranów, gdy trafia najpierw do niego (ekrany rysowane pod frontendem).
+
+## Etap 300 — E10 (część 3): ekran „Kampania” (2026-12-03)
+
+- `godot/scripts/campaign_ext.gd` (`OaCampaignExt`, rysowanie po `OaMenuExt`) — wg makiety (pkt 12–13): lista kampanii
+  (Alianci, Oś z postępem z profilu pilota; Pearl Harbor — „wkrótce”), misje 1–10 z tytułami z odpraw gry gracza
+  (ukończone z medalem — można powtórzyć, następna, zablokowane z kłódką), odprawa wybranej misji (tekst
+  maszynopisem z przewijaniem kółkiem, pieczątka, cel główny i dodatkowy, maszyna z listy AIRS odprawy ‹ ›),
+  „Pełna odprawa” — oryginalna książka odprawy (Esc z niej wraca do nowego ekranu), „Start misji”.
+- Start przez `frontend._start` (te same argumenty co dotąd, postęp zapisuje misja jak w oryginale). Powrót z misji
+  kampanii (ekran wyboru misji) — do nowego ekranu. Klawisz K / przycisk „Kampania” / „Kontynuuj” po kampanii.
+  Dawny ekran wyboru misji zostaje dla „Misji pojedynczej” (klawisz S) do czasu ekranu „Pojedyncze misje”.
+- Teksty misji tylko z danych gry gracza w czasie gry (nic nie trafia do repozytorium).
+- Testy: zrzut `OA_MENU_STATE=kamp` (`work/pomiary/etap300/test`); na PC przez MCP: logowanie → Kampania → Pełna
+  odprawa → Esc wraca do ekranu kampanii → Start misji → misja 1 Aliantów wystartowała (Hawker Hurricane).

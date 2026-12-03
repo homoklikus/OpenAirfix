@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 300,
+      "tytul": "Nowy ekran kampanii",
+      "tytul_en": "New campaign screen",
+      "opis": "Lista kampanii, misje z postępem i odprawa obok — ukończone misje można powtórzyć.",
+      "opis_en": "Campaign list, missions with progress and the briefing alongside; replay completed missions.",
+      "obraz": "menu",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 299,
       "tytul": "Nowy ekran pojedynku",
       "tytul_en": "New dogfight screen",
       "opis": "Gotowe mapy i generator poziomów; mapy można zapisać pod własną nazwą.",
       "opis_en": "Ready maps and a level generator; save maps under your own name.",
-      "obraz": "basen_tropikalny",
-      "nowe": true
+      "obraz": "basen_tropikalny"
     },
     {
       "data": "03.12.2026",

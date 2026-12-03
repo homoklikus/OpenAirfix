@@ -90,6 +90,8 @@ var note := ""
 var dump := false
 var menu_ext: OaMenuExt = null   # Etap 298 (E10): nowe menu główne Rozszerzonego [rozszerzenie]
 var df_ext: OaDogfightExt = null   # Etap 299 (E10): ekran „Pojedynek” [rozszerzenie]
+var camp_ext: OaCampaignExt = null   # Etap 300 (E10): ekran „Kampania” [rozszerzenie]
+var kamp_from_ext := false         # odprawa otwarta z ekranu „Kampania” — powrót tam
 var start_now := false
 
 func _ready() -> void:
@@ -243,6 +245,10 @@ func _ready() -> void:
 		df_ext.show_behind_parent = true
 		df_ext.visible = false
 		add_child(df_ext)
+		camp_ext = OaCampaignExt.new(self)
+		camp_ext.show_behind_parent = true
+		camp_ext.visible = false
+		add_child(camp_ext)
 		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
@@ -269,6 +275,8 @@ func _ready() -> void:
 		_pl_test.call_deferred()
 	if OS.has_environment("OA_TIP_TEST"):
 		_tip_test.call_deferred()
+	if camp_ext and screen in ["missel", "brief"] and not single and pilot != "":
+		_open_campaign_ext.call_deferred(side)   # Etap 300: powrót z misji kampanii — do ekranu „Kampania”
 	if OS.has_environment("OA_MENU_SHOT"):   # test Etapu 298: zrzut nowego menu; OA_MENU_STATE=focus:N | about
 		(func():
 			screen = "main"
@@ -279,6 +287,11 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("kamp"):
+				_open_campaign_ext("axis" if st.ends_with(":axis") else "allied")
+				if st.ends_with(":3"):
+					camp_ext.act("mission", 1)
+				print("KAMPEXT strona=%s wybrana=%d maks=%d samolot=%s" % [side, camp_ext.sel, camp_ext._max(camp_ext.camp), aircraft])
 			elif st.begins_with("dfext"):
 				_open_dogfight_ext()
 				if st.ends_with(":1"):
@@ -523,6 +536,27 @@ func _menu_ext_sync() -> void:
 		df_ext.visible = screen == "dfext"
 		df_ext.active = screen == "dfext"
 		df_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "dfext" else Control.MOUSE_FILTER_IGNORE
+	if camp_ext:
+		if screen == "missel" and kamp_from_ext:   # powrót z oryginalnej odprawy — do ekranu „Kampania”
+			screen = "kampext"
+		if screen != "brief" and screen != "missel":
+			kamp_from_ext = false
+		camp_ext.visible = screen == "kampext"
+		camp_ext.active = screen == "kampext"
+		camp_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "kampext" else Control.MOUSE_FILTER_IGNORE
+
+# Etap 300 (E10): nowy ekran „Kampania” [rozszerzenie]
+func _open_campaign_ext(sd := "") -> void:
+	if pilot == "":
+		_open_pilots()
+		return
+	single = false
+	if sd != "":
+		side = sd
+	screen = "kampext"
+	camp_ext.open(side)
+	_pick_default_aircraft()
+	_menu_ext_sync()
 
 # Etap 299 (E10): nowy ekran „Pojedynek” z menu Rozszerzonego (pojedynek z botami bez sieci) [rozszerzenie]
 func _open_dogfight_ext() -> void:
@@ -552,7 +586,7 @@ func _gui_input(e: InputEvent) -> void:
 	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
 	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
 	if e is InputEventMouse:
-		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else null)
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else null))
 		if target:
 			if OS.has_environment("OA_MENU_LOG"):
 				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
@@ -598,10 +632,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := (menu_ext != null and menu_ext.visible) or screen == "dfext"
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen == "dfext" or screen == "kampext"
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif screen != "main" and screen != "dfext":
+	elif screen != "main" and screen != "dfext" and screen != "kampext":
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
@@ -1267,6 +1301,9 @@ func _activate_main(a: int) -> void:
 		1:
 			if pilot == "":
 				_open_pilots()
+			elif camp_ext:
+				OaMenuExt.remember({"tryb": "kampania", "strona": side})
+				_open_campaign_ext(side)   # Etap 300: nowy ekran „Kampania”
 			else:
 				single = false
 				selected = _max_sel()
