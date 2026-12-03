@@ -64,6 +64,19 @@ public:
     // pochyla, lotki obracają wokół pionu), samopoziomowanie, tłumienie w układzie świata (docs/ROZSZERZONA.md)
     void set_heli(bool v) { heli_ = v; }
     bool get_heli() const { return heli_; }
+    // Etap 303 (E10, pkt 20) [rozszerzenie]: śmigłowiec gracza „jak dron” — wznoszenie (prędkość pionowa, zawis po
+    // puszczeniu), obrót wokół pionu, lot w przód / w bok (pochylenie tarczy do zadanego kąta, samopoziomowanie
+    // i hamowanie po puszczeniu). Wejścia −1…1; tryb tylko z heli = true.
+    void set_drone(bool v) { drone_ = v; }
+    bool get_drone() const { return drone_; }
+    void set_drone_climb(double v) { drone_climb_ = v; }
+    double get_drone_climb() const { return drone_climb_; }
+    void set_drone_yaw(double v) { drone_yaw_ = v; }
+    double get_drone_yaw() const { return drone_yaw_; }
+    void set_drone_fwd(double v) { drone_fwd_ = v; }
+    double get_drone_fwd() const { return drone_fwd_; }
+    void set_drone_side(double v) { drone_side_ = v; }
+    double get_drone_side() const { return drone_side_; }
     // odcinek „przez ścianę” (AfEngine 0x1001baba / 0x1001bfd3): początek kroku → pozycja po zderzeniu, tylko w kroku
     // z wykrywaniem; numer kolejny, żeby skrypt sprawdzał każdy odcinek raz
     godot::Vector3 get_detect_seg_a() const { return detect_seg_a_; }
@@ -250,6 +263,8 @@ private:
     bool detect_tick_ = true;
     bool player_owned_ = true;
     bool heli_ = false;   // Etap 289 [rozszerzenie]
+    bool drone_ = false;   // Etap 303 [rozszerzenie]
+    double drone_climb_ = 0, drone_yaw_ = 0, drone_fwd_ = 0, drone_side_ = 0;
     double high_t_ = 0, water_t_ = 0;   // +0x5ec, +0x5f0
     double fuel_ = 100, fuel_max_ = 100, health_ratio_ = 1;
     double hud_throttle_ = 0;          // +0x540 (konstruktor 0x100021b4: 0)

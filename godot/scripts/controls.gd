@@ -56,6 +56,8 @@ static var vars := {}             # zmienne konsoli z wierszy „sets <nazwa> "<
 static var mouse_invert := true
 static var mouse_view := true
 static var mouse_flight := false
+static var heli_drone := true      # Etap 303 (E10, pkt 20): śmigłowiec gracza sterowany jak dron [rozszerzenie]
+static var drone_mode2 := true     # tryb 2 (lewa gałka: wznoszenie + obrót); false — tryb 1 (zamiana gałek)
 static var mouse_sens := 0.012
 static var joystick := true
 # Etap 281 (E4) [rozszerzenie]: profil urządzenia (auto — pad rozpoznany przez bazę SDL Godota → układ pada, inaczej
@@ -106,6 +108,8 @@ static func load_all(game_dir: String) -> void:
 		mouse_flight = bool(cfg.get_value("sterowanie", "mysz_w_locie", mouse_flight))
 		mouse_sens = float(cfg.get_value("sterowanie", "czulosc_myszy", mouse_sens))
 		pad_profile = String(cfg.get_value("sterowanie", "profil", pad_profile))
+		heli_drone = bool(cfg.get_value("sterowanie", "smiglowiec_dron", heli_drone))
+		drone_mode2 = bool(cfg.get_value("sterowanie", "dron_tryb2", drone_mode2))
 		axis_roll = int(cfg.get_value("sterowanie", "os_przechylenie", axis_roll))
 		axis_pitch = int(cfg.get_value("sterowanie", "os_wysokosc", axis_pitch))
 		axis_throttle = int(cfg.get_value("sterowanie", "os_gaz", axis_throttle))
@@ -154,6 +158,8 @@ static func save() -> void:
 	cfg.set_value("sterowanie", "mysz_w_locie", mouse_flight)
 	cfg.set_value("sterowanie", "czulosc_myszy", mouse_sens)
 	cfg.set_value("sterowanie", "profil", pad_profile)
+	cfg.set_value("sterowanie", "smiglowiec_dron", heli_drone)
+	cfg.set_value("sterowanie", "dron_tryb2", drone_mode2)
 	cfg.set_value("sterowanie", "os_przechylenie", axis_roll)
 	cfg.set_value("sterowanie", "os_wysokosc", axis_pitch)
 	cfg.set_value("sterowanie", "os_gaz", axis_throttle)
@@ -405,3 +411,50 @@ static func joy_throttle() -> float:
 	if not _joy_changed("t", v):
 		return -1.0
 	return joy_throttle_value(v)
+
+
+# Etap 303 (E10, pkt 20) [rozszerzenie]: wejścia śmigłowca „jak dron” — Vector4(wznoszenie, obrót, przód, bok), −1…1
+# (wznoszenie + = w górę, obrót + = w prawo, przód + = do przodu, bok + = w prawo).
+# Klawiatura: W / S (i klawisze gazu) — wznoszenie, A / D — obrót, klawisze „nos w górę / w dół” (strzałki ↑ ↓) — przód /
+# tył, „zwrot w lewo / w prawo” (← →) — bok. Pad: tryb 2 — lewa gałka wznoszenie (↑↓) i obrót (←→), prawa przód (↑↓)
+# i bok (←→); tryb 1 — gałki zamienione w pionie (lewa ↑↓ przód, prawa ↑↓ wznoszenie). Joystick: drążek ↑↓ przód,
+# ←→ bok, skręt drążka (oś 2) obrót, przepustnica (oś gazu) wznoszenie (środek = zawis).
+static func drone_inputs() -> Vector4:
+	var c := 0.0
+	var y := 0.0
+	var f := 0.0
+	var sd := 0.0
+	if held("+thrustinc") or Input.is_key_pressed(KEY_W): c += 1.0
+	if held("+thrustdec") or Input.is_key_pressed(KEY_S): c -= 1.0
+	if Input.is_key_pressed(KEY_A): y -= 1.0
+	if Input.is_key_pressed(KEY_D): y += 1.0
+	if held("+pitchup"): f += 1.0
+	if held("+pitchdown"): f -= 1.0
+	if held("+bankleft"): sd -= 1.0
+	if held("+bankright"): sd += 1.0
+	if joystick and Input.get_connected_joypads().size() > 0 and not OS.has_environment("OA_NO_JOY"):
+		var dz := func(raw: float) -> float:
+			var d := joy_dead / 255.0
+			return 0.0 if absf(raw) < d else signf(raw) * (absf(raw) - d) / (1.0 - d)
+		if pad_mode():
+			var lx: float = dz.call(Input.get_joy_axis(0, JOY_AXIS_LEFT_X))
+			var ly: float = -dz.call(Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+			var rx: float = dz.call(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X))
+			var ry: float = -dz.call(Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+			y += lx
+			sd += rx
+			if drone_mode2:
+				c += ly
+				f += ry
+			else:
+				f += ly
+				c += ry
+		else:
+			var ar := axis_roll if axis_roll >= 0 else JOY_AXIS_LEFT_X
+			var ap := axis_pitch if axis_pitch >= 0 else JOY_AXIS_LEFT_Y
+			sd += dz.call(Input.get_joy_axis(0, ar) * (-1.0 if inv_roll else 1.0))
+			f += -dz.call(Input.get_joy_axis(0, ap) * (-1.0 if inv_pitch else 1.0))
+			y += dz.call(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X if axis_throttle != JOY_AXIS_RIGHT_X else JOY_AXIS_RIGHT_Y))
+			if axis_throttle >= 0:
+				c += -dz.call(Input.get_joy_axis(0, axis_throttle) * (-1.0 if inv_throttle else 1.0))
+	return Vector4(clampf(c, -1, 1), clampf(y, -1, 1), clampf(f, -1, 1), clampf(sd, -1, 1))

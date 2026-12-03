@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 303,
+      "tytul": "Śmigłowiec jak dron",
+      "tytul_en": "Helicopter like a drone",
+      "opis": "Zawis po puszczeniu drążków, lot w bok i obrót — klawiatura, pad i joystick.",
+      "opis_en": "Hover when sticks are released, strafe and yaw — keyboard, gamepad and joystick.",
+      "obraz": "smiglowce",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 302,
       "tytul": "Nowe ustawienia",
       "tytul_en": "New settings",
       "opis": "Gra, obraz, dźwięk i sterowanie w jednym ekranie — zmiany zapisują się od razu.",
       "opis_en": "Game, graphics, sound and controls on one screen — changes save immediately.",
-      "obraz": "menu",
-      "nowe": true
+      "obraz": "menu"
     },
     {
       "data": "03.12.2026",

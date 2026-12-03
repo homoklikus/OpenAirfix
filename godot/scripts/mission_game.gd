@@ -4266,8 +4266,19 @@ func _player_input(delta: float) -> void:
 		pass   # Etap 261: aktywne okno ImMpMessage dostaje klawiaturę (ForceActiveWindow), pojazd bez sterów
 	else:
 		# Etap 55: wiązania z user.ini (scripts/controls.gd) + mysz i joystick; W/S zostają jako dodatkowy gaz
-		if Controls.held("+thrustinc") or Input.is_key_pressed(KEY_W): thr += 1.0
-		if Controls.held("+thrustdec") or Input.is_key_pressed(KEY_S): thr -= 1.0
+		# Etap 303 (E10, pkt 20): śmigłowiec gracza „jak dron” (ustawienie w Ustawieniach → Sterowanie → Śmigłowce) [rozszerzenie]
+		var drone: bool = ac.heli and Controls.heli_drone
+		ac.drone = drone
+		if drone:
+			var di := Controls.drone_inputs()
+			ac.drone_climb = di.x
+			ac.drone_yaw = di.y
+			ac.drone_fwd = di.z
+			ac.drone_side = di.w
+			ac.throttle = 1.0   # wirnik zawsze na obrotach; moc reguluje wznoszenie
+		if drone: pass
+		elif Controls.held("+thrustinc") or Input.is_key_pressed(KEY_W): thr += 1.0
+		if not drone and (Controls.held("+thrustdec") or Input.is_key_pressed(KEY_S)): thr -= 1.0
 		if Controls.held("+pitchup"): elev -= 1.0
 		if Controls.held("+pitchdown"): elev += 1.0
 		if Controls.held("+bankleft"): ail -= 1.0
@@ -4277,6 +4288,11 @@ func _player_input(delta: float) -> void:
 		elev = clamp(elev + ax.y, -1.0, 1.0)
 		thr = clamp(thr + ax.z, -1.0, 1.0)     # Etap 281: spusty pada jak +thrustinc / +thrustdec [rozszerzenie]
 		var jt := Controls.joy_throttle()      # zdarzenie 0x63: gaz bezwzględny (Etap 88) [kod]
+		if drone:
+			elev = 0.0
+			ail = 0.0
+			thr = 0.0
+			jt = -1.0
 		if jt >= 0.0:
 			ac.throttle = jt
 		fire = Controls.held("+primattack") or (Controls.mouse_flight and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))

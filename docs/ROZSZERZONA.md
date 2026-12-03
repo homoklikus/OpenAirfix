@@ -622,3 +622,21 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   `apply`, `Controls.default_binds`), więc zgodne z `user.ini` gry. Okno Opcji 460×360 zostaje pod klawiszem O.
 - Testy: zrzuty `OA_MENU_STATE=set:<zakładka>[:<podzakładka>]` (`work/pomiary/etap302/test`); na PC przez MCP: menu →
   Ustawienia → Dźwięk → muzyka 80 → 75 → 80 %. `OA_OPT_TEST` 18/18, `OA_PL_TEST` 24/24.
+
+## Etap 303 — E10 (część 6): śmigłowiec „jak dron” (2026-12-03)
+
+- Pkt 20 ustaleń. `OaAircraft` (C++): tryb `drone` (tylko przy `heli`) z wejściami `drone_climb / drone_yaw / drone_fwd /
+  drone_side` (−1…1). Wirnik liczy siłę tak, by utrzymać zadaną prędkość pionową (puszczone = zawis, wznoszenie do
+  1.6 j./s × prędkość typu), regulator prędkości poziomej (do 2.4 j./s × prędkość typu; puszczone — hamowanie do zera)
+  z pochyleniem tarczy do ok. 25° (wygląd), obrót wokół pionu z zadaną prędkością kątową, poziomowanie. Moc ograniczona
+  obrotami silnika (rozruch jak dotąd); zestrzelony spada jak w Etapie 289. Opadanie ograniczone oporem pionowym
+  z Etapu 289 (≈ 0.6 j./s). Boty i tryb bez `drone` — bez zmian.
+- `Controls.drone_inputs()`: klawiatura W / S wznoszenie, A / D obrót, klawisze nosa (↑ ↓) przód / tył, klawisze zwrotu
+  (← →) bok; pad tryb 2 (lewa gałka wznoszenie + obrót, prawa przód + bok) albo tryb 1 (zamiana w pionie); joystick:
+  drążek przód / bok, skręt drążka obrót, przepustnica wznoszenie. Ustawienia `openairfix.cfg` [sterowanie]
+  `smiglowiec_dron` (domyślnie tak), `dron_tryb2`; zakładka Ustawienia → Sterowanie → Śmigłowce.
+- `mission_game.gd`: śmigłowiec gracza z włączonym trybem dostaje wejścia drona, gaz na stałe 1 (silnik na obrotach).
+- Testy: `tests/drone_e10_test.gd` 11/11 (zawis, wznoszenie, opadanie, lot w przód 2.2 j./s przy stałej wysokości,
+  hamowanie i poziomowanie, lot w bok, obrót w prawo i zatrzymanie, tryb Etapu 289 bez zmian), `heli_e8` i `jet_e8`
+  bez błędów, regresja AM1 44.82 / AxM2 96.55 / AxM5 106.68 / AM3 467.03 = baza; na PC przez MCP: Hoverfly w basenie
+  tropikalnym — W wznosi i trzyma zawis, ↑ leci w przód.

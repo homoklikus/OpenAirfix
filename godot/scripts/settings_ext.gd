@@ -5,8 +5,7 @@
 # cienie, smugi, detale, zasięg widzenia, gamma, synchronizacja), Dźwięk, Sterowanie (klawisze lotu / broni / inne —
 # ten sam model co okno Opcji: gui_options.gd, przypisanie „kliknij wiersz → naciśnij klawisz”, najwyżej dwa klawisze;
 # pad, joystick i mysz — Controls). Zmiany zapisywane od razu (bez Zastosuj / Anuluj).
-# Sterowanie śmigłowca jak dronem (pkt 20) — zakładka pokazuje stan; osobny zestaw wymaga rozszerzenia modelu lotu
-# (kolejny etap).
+# Etap 303: zakładka Śmigłowce — sterowanie „jak dron” (pkt 20) i układ gałek pada.
 extends OaMenuExt
 class_name OaSettingsExt
 
@@ -122,8 +121,15 @@ func _rows() -> Array:
 					["minv", L("Odwróć mysz", "Invert mouse"), _yn(Controls.mouse_invert), "cyc"],
 					["preview", L("Podgląd osi", "Axis preview"), "%+.2f   %+.2f   %s" % [pv.x, pv.y, "-" if is_nan(pv.z) else "%+.2f" % pv.z], "info"],
 				]
+			var m2 := Controls.drone_mode2
 			return [
-				["hinfo", L("Sterowanie śmigłowca", "Helicopter controls"), L("jak samolot (na razie)", "same as aircraft (for now)"), "info"],
+				["hdrone", L("Sterowanie śmigłowca", "Helicopter controls"), L("jak dron", "like a drone") if Controls.heli_drone else L("jak samolot (Etap 289)", "like an aircraft (stage 289)"), "cyc"],
+				["hmode", L("Układ gałek pada", "Gamepad stick layout"), (L("tryb 2 — lewa: wznoszenie i obrót", "mode 2 — left: climb and yaw") if m2 else L("tryb 1 — lewa: przód i obrót", "mode 1 — left: forward and yaw")), "cyc"],
+				["i1", L("Wznoszenie / opadanie", "Climb / descend"), L("W / S · pad: ", "W / S · pad: ") + (L("lewa gałka ↑↓", "left stick ↑↓") if m2 else L("prawa gałka ↑↓", "right stick ↑↓")) + L(" · joystick: przepustnica", " · joystick: throttle"), "info"],
+				["i2", L("Obrót (odchylenie)", "Yaw"), L("A / D · pad: lewa gałka ←→ · joystick: skręt drążka", "A / D · pad: left stick ←→ · joystick: stick twist"), "info"],
+				["i3", L("Lot w przód / w tył", "Forward / back"), L("↑ / ↓ (klawisze nosa) · pad: ", "↑ / ↓ (pitch keys) · pad: ") + (L("prawa gałka ↑↓", "right stick ↑↓") if m2 else L("lewa gałka ↑↓", "left stick ↑↓")) + L(" · joystick: drążek ↑↓", " · joystick: stick ↑↓"), "info"],
+				["i4", L("Lot w bok", "Sideways"), L("← / → (klawisze zwrotu) · pad: prawa gałka ←→ · joystick: drążek ←→", "← / → (bank keys) · pad: right stick ←→ · joystick: stick ←→"), "info"],
+				["i5", L("Puszczone drążki", "Sticks released"), L("zawis, maszyna się poziomuje i hamuje", "hover, levels out and brakes"), "info"],
 			]
 	return []
 
@@ -183,12 +189,14 @@ func _step(k: String, d: int) -> void:
 		"mouse": Controls.mouse_flight = not Controls.mouse_flight
 		"msens": Controls.mouse_sens = cyc.call(Controls.MOUSE_SENS, _near(Controls.MOUSE_SENS, Controls.mouse_sens))
 		"minv": Controls.mouse_invert = not Controls.mouse_invert
+		"hdrone": Controls.heli_drone = not Controls.heli_drone
+		"hmode": Controls.drone_mode2 = not Controls.drone_mode2
 		_:
 			return
 	if k in ["mode", "res", "vsync", "fps", "msaa", "r3d", "aniso", "scale", "hud", "pixl", "silh", "glow", "dens"]:
 		OaDisplay.save_settings()
 		OaDisplay.apply(get_tree())
-	elif k in ["profile", "dead", "aroll", "apitch", "athr", "iroll", "ipitch", "mouse", "msens", "minv"]:
+	elif k in ["profile", "dead", "aroll", "apitch", "athr", "iroll", "ipitch", "mouse", "msens", "minv", "hdrone", "hmode"]:
 		Controls.save()
 
 func _near(list: Array, v: float):
@@ -268,9 +276,8 @@ func _draw() -> void:
 			_text(f_bar, P(420, y + 4), L("Kliknij wiersz i naciśnij klawisz albo przycisk pada (najwyżej dwa na czynność). Esc — anuluj.", "Click a row and press a key or gamepad button (up to two per action). Esc cancels."), fs(15), Color("5a5440"))
 			y += 22
 		elif ctab == 4:
-			_text(f_bar, P(420, y + 4), L("Ustalone: śmigłowiec jak dron — lewa gałka wznoszenie i obrót, prawa lot w przód / w bok, zawis po puszczeniu.", "Agreed: helicopter like a drone — left stick climb and yaw, right stick forward / sideways, hover when released."), fs(15), Color("5a5440"))
-			_text(f_bar, P(420, y + 26), L("Wymaga rozszerzenia modelu lotu śmigłowca — osobny zestaw klawiszy pojawi się tutaj w kolejnym etapie.", "Needs an extended helicopter flight model — the separate key set will appear here in a later stage."), fs(15), Color("5a5440"))
-			y += 48
+			_text(f_bar, P(420, y + 4), L("Śmigłowiec gracza (Hoverfly, Kolibri) — samoloty bez zmian. Boty latają po staremu.", "Player helicopter (Hoverfly, Kolibri) — aircraft unchanged. Bots fly as before."), fs(15), Color("5a5440"))
+			y += 22
 	var rows := _rows()
 	var rh := 46.0 if rows.size() <= 13 else 40.0
 	for i in rows.size():
@@ -304,7 +311,7 @@ func _draw() -> void:
 					lab = String(row[2]) + "  ·  " + L("zmień", "change")
 				_text(f_bar_b, vr.position + Vector2(0, vr.size.y * 0.5 + 6 * _s), lab, fs(17), Color("f1e8cf"), HORIZONTAL_ALIGNMENT_CENTER, vr.size.x)
 			"info":
-				var w := 900.0 if row[0] == "dir" else 480.0
+				var w := 900.0 if row[0] == "dir" or String(row[0]).begins_with("i") else 480.0
 				var ir := R(1840 - w, y + 10 + i * rh + 2, w, rh - 10)
 				_text(f_bar, ir.position + Vector2(0, ir.size.y * 0.5 + 6 * _s), _clip(f_bar, String(row[2]), fs(16), ir.size.x), fs(16), C_INK2, HORIZONTAL_ALIGNMENT_RIGHT, ir.size.x)
 	if tab == 1:

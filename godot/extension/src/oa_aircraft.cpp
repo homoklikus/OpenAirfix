@@ -34,6 +34,17 @@ constexpr double kHeliBank = 0.004;
 constexpr double kHeliLevel = 0.02;
 constexpr double kHeliDampH = 0.995;
 constexpr double kHeliDampV = 0.99;
+// Etap 303 [rozszerzenie]: śmigłowiec „jak dron” (projekt własny)
+constexpr double kDroneVz = 1.6;        // prędkość wznoszenia przy pełnym wychyleniu (j./s, ×prędkość typu)
+constexpr double kDroneVGain = 3.0;     // wzmocnienie regulatora prędkości pionowej
+constexpr double kDroneTilt = 0.55;     // tg największego pochylenia tarczy (≈ 29°)
+constexpr double kDroneVh = 2.4;        // prędkość pozioma przy pełnym wychyleniu (j./s, ×prędkość typu)
+constexpr double kDroneHGain = 1.2;     // regulator prędkości poziomej (siła na j./s błędu, ×m)
+constexpr double kDroneTiltGain = 0.22; // pochylenie tarczy na j./s błędu prędkości (wygląd i część siły)
+constexpr double kDroneAtt = 0.06;      // moment ustawiający tarczę (×m)
+constexpr double kDroneAttD = 0.02;     // tłumienie obrotu poza pionem (×m)
+constexpr double kDroneYawRate = 1.8;   // prędkość obrotu przy pełnym wychyleniu (rad/s)
+constexpr double kDroneYawGain = 0.02;  // wzmocnienie obrotu (×m)
 constexpr double kElevator = 0.008;      // [kod]
 constexpr double kAileron = 0.014;       // [kod]
 constexpr double kGroundSide = 0.02;     // siła boczna na ziemi [kod]
@@ -1941,11 +1952,42 @@ void OaAircraft::tick(double dt) {
         // bryły; rpm (te same obroty i rozruch co silnik samolotu) 0.5 przy prędkości typu 100 % = zawis w poziomie.
         // Ster wysokości pochyla tarczę (nos w dół — lot w przód), lotki obracają wokół pionu z lekkim przechyłem,
         // moment prostujący jak wahadło (pochylenie w równowadze ≈ 37° przy pełnym wychyleniu).
+        if (drone_ && !shot_down_) {
+            // Etap 303 [rozszerzenie]: sterowanie „jak dron” — siła wirnika liczona tak, żeby utrzymać zadaną prędkość
+            // pionową (0 = zawis), z kompensacją pochylenia; moc ograniczona obrotami silnika (rozruch jak dotąd)
+            const Vector3 v = momentum_ / m;
+            const double eng = std::min(1.0, rpm_ / 0.5) * thrust_k_;
+            const double vz_t = drone_climb_ * kDroneVz * speed;
+            double fy = m * (kGravity + (vz_t - v.y) * kDroneVGain);
+            fy = std::max(0.0, std::min(fy, 3.0 * kGravity * m * speed));
+            const double upy = std::max(double(up.y), 0.4);
+            force += up * (fy / upy * eng);
+            // zadany kierunek osi „góra”: przód / prawo w poziomie (prawo = fwd × up, bo +X bryły = lewe skrzydło)
+            Vector3 fh(fwd.x, 0, fwd.z), rh;
+            if (fh.length_squared() < 1e-6) fh = Vector3(-up.x, 0, -up.z);
+            fh = fh.normalized();
+            rh = fh.cross(Vector3(0, 1, 0)) * -1.0;   // poziomo w prawo
+            // prędkość pozioma zadana drążkami (puszczone — 0: hamowanie); błąd pochyla tarczę i daje siłę wirnika
+            const Vector3 vt = (fh * drone_fwd_ + rh * drone_side_) * (kDroneVh * speed);
+            const Vector3 err = vt - Vector3(v.x, 0, v.z);
+            force += err * (m * kDroneHGain * eng);
+            Vector3 tilt = vt * 0.15 + err * kDroneTiltGain;   // przy stałej prędkości tarcza zostaje pochylona (≈ 20°)
+            if (tilt.length() > kDroneTilt) tilt = tilt.normalized() * kDroneTilt;
+            const Vector3 want = (Vector3(0, 1, 0) + tilt).normalized();
+            const Vector3 w = omega(r);
+            const Vector3 w_perp = w - up * up.dot(w);
+            torque += up.cross(want) * (m * kDroneAtt * control);
+            torque -= w_perp * (m * kDroneAttD);
+            // obrót wokół pionu: zadana prędkość kątowa (dodatnie = w prawo patrząc z góry; +X bryły = lewe skrzydło)
+            const double yr = up.dot(w);
+            torque += up * ((drone_yaw_ * kDroneYawRate - yr) * m * kDroneYawGain * control);
+        } else {
         if (!shot_down_) force += up * (2.0 * kGravity * m * thrust_k_ * rpm_ * speed);
         torque += right * (-elevator_ * m * control * kHeliPitch);
         torque += up * (-aileron_ * m * control * kHeliYaw);
         torque += fwd * (aileron_ * m * control * kHeliBank);
         torque += up.cross(Vector3(0, 1, 0)) * (m * kHeliLevel);
+        }
         if (on_ground_) {
             // na ziemi bez zawisu: koła hamują obrót wokół pionu
             torque += up * (-up.dot(omega(r)) * m * 0.02);
@@ -2160,6 +2202,11 @@ void OaAircraft::_bind_methods() {
     OA_PROP(BOOL, detect_tick)
     OA_PROP(BOOL, player_owned)
     OA_PROP(BOOL, heli)
+    OA_PROP(BOOL, drone)
+    OA_PROP(FLOAT, drone_climb)
+    OA_PROP(FLOAT, drone_yaw)
+    OA_PROP(FLOAT, drone_fwd)
+    OA_PROP(FLOAT, drone_side)
 #undef OA_PROP
     ClassDB::bind_method(D_METHOD("get_detect_seg_a"), &OaAircraft::get_detect_seg_a);
     ClassDB::bind_method(D_METHOD("get_detect_seg_b"), &OaAircraft::get_detect_seg_b);
