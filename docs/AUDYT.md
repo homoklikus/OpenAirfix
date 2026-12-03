@@ -1573,6 +1573,7 @@ tylko świadome różnice opisane w inwentarzu: 🟠 pojedynek z botami bez siec
 | 295b ✅ | **basen tropikalny bliżej grafiki (Rozszerzona):** kaustyki na dnie i wodzie, kafle do okapu, drugi pas, obrzeże i kratki, nowe palmy, wyspy, materace, plamy słońca ze świetlików; test basenów 0 błędów, regresja = baza, test na PC | ROZSZERZONA „Etap 295” |
 | 296 ✅ | **polskie nazwy poziomów (Rozszerzona, zgłoszenie użytkownika):** `OaHouseLevel.display_name` / `LEVEL_NAMES_PL` — tylko wyświetlanie (okno pojedynku, MmMultiplayer); pliki i sieć bez zmian; Classic wierna oryginałowi (nazwy plików także w polskiej wersji) | ROZSZERZONA „Etap 296” |
 | 296b ✅ | **baseny na liście poziomów (Rozszerzona, decyzja użytkownika):** `OaLevelGen.ensure_builtin_levels` — „Basen”, „Basen tropikalny” jako stałe poziomy; generator bez miejsc tuż nad wodą; test na PC (MCP) | ROZSZERZONA „Etap 296” |
+| 297 ✅ | **publikacja na GitHubie:** homoklikus/OpenAirfix, commit `6d39dea` (878 plików), `.gitignore` uzupełniony — bez zasobów gry | ROZSZERZONA „Etap 297” |
 | ~~na koniec~~ | gra sieciowa (z GCCS — R32) — zamknięta w Etapie 210 (bloki 188–210) | R2, R32 ✅ |
 
 ## Etap 257 — wnioski do potwierdzenia (decyzja użytkownika 2026-12-01)

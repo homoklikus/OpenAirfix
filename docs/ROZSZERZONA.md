@@ -22,6 +22,9 @@
    `gra_zrzut`, `gra_klik` / `gra_klawisze`, `port_zakoncz`) — pulpit KDE, karta graficzna gracza; Xvfb zostaje do szybkich
    testów automatycznych. Pierwsze sprawdzenie: Rozszerzona z `--okno=pelny` → tryb 4, 3440×1440 na ekranie 3440×1440
    (NVIDIA RTX 5090), zrzut `work/test_mcp/zrzuty/zrzut_20261202_210736.png`.
+5. **GitHub** (decyzja użytkownika 2026-12-03: „Każdy udany test ląduje na githubie”): po każdej zmianie, której testy
+   przeszły, commit i push do https://github.com/homoklikus/OpenAirfix (`main`). Paczka plików: `tools/github/pakiet.sh`
+   (te same wykluczenia co `.gitignore`), commit w kopii roboczej w chmurze. Nieudane testy — bez publikacji.
 
 ## Kolejność bloków (propozycja)
 | Blok | Zakres |
@@ -512,4 +515,14 @@
   bez okna na obu poziomach z 3 botami; **na PC użytkownika (MCP)**: okno pojedynku → Poziom „Basen” → „Basen tropikalny”
   → Start, start w hali (`work/pomiary/etap296/mcp_*.png`). AppImage przebudowany (`Linux/OpenAirfix-x86_64.AppImage`).
 - **Plan (użytkownik):** przebudowa całego interfejsu Rozszerzonej i generatora — do ustalenia jako osobny blok.
+
+## Etap 297 — publikacja na GitHubie (2026-12-03)
+- Prośba użytkownika: „Czas najwyższy repozytorium github wrzucić”. Repozytorium https://github.com/homoklikus/OpenAirfix
+  (publiczne, licencja GNU AGPL 3.0 z pierwszego commita użytkownika). Commit `6d39dea` na `main`: 878 plików, stan po Etapie 296.
+- `.gitignore` uzupełniony: `_to_delete/`, `classic/godot/converted` (dowiązanie), `classic/godot/.godot/`, `*.so`, `*.dll`,
+  pliki AppImage i archiwa w `Wydania/`, kopie zapasowe `tools/eNNNpre*`, `tools/docs_review_pre/`, `__pycache__`, pliki
+  tymczasowe testów. Zasoby gry i dane wyprowadzone (`godot/converted`, `work/`) — jak dotąd poza Gitem. Sprawdzone pliki
+  binarne w commicie: wyłącznie własne zasoby Rozszerzonej, czcionki OFL / Apache, ikona (kokarda RAF).
+- Katalog projektu na dysku użytkownika nie jest repozytorium Gita; commit przygotowany w kopii roboczej w chmurze.
+- Zasada 5 (decyzja użytkownika): każdy udany test trafia na GitHub; skrypt paczki `tools/github/pakiet.sh`.
 
