@@ -1,0 +1,50 @@
+#!/bin/bash
+# OpenAirfix — AppRun wersji przenośnej.
+# Wszystkie dane zapisywane obok pliku AppImage, w katalogu „OpenAirfix-dane”:
+#   config/   — ustawienia launchera (openairfix/launcher.json) i Godota
+#   dane/     — dane użytkownika gry (user://: piloci, zapisy, zrzuty ekranu, muzyka)
+#   cache/    — pamięć podręczna Godota (shadery)
+#   projekt/  — projekty robocze dwóch niezależnych gier: godot/ (Rozszerzona) i classic/godot/ (Classic 1.0) — kod
+#               z obrazu; zasoby skonwertowane z instalacji gracza w godot/converted (classic/godot/converted → dowiązanie)
+# Nic nie trafia do katalogu domowego.
+HERE="$(dirname "$(readlink -f "$0")")"
+if [ -n "$APPIMAGE" ]; then BASE="$(dirname "$APPIMAGE")"; else BASE="$HERE/.."; fi
+DATA="${OA_DATA_DIR:-$BASE/OpenAirfix-dane}"
+mkdir -p "$DATA/config" "$DATA/dane" "$DATA/cache" "$DATA/projekt" || {
+  echo "OpenAirfix: nie można utworzyć $DATA (katalog tylko do odczytu?)" >&2; exit 1; }
+export XDG_CONFIG_HOME="$DATA/config" XDG_DATA_HOME="$DATA/dane" XDG_CACHE_HOME="$DATA/cache"
+export OA_PROJECT_DIR="$DATA/projekt" OA_GODOT="$HERE/usr/bin/godot"
+export PATH="$HERE/usr/bin:$PATH"
+
+# Aktualizacja projektu roboczego z szablonu obrazu (tylko kod — zasoby gracza zostają)
+S="$HERE/usr/share/openairfix/szablon"
+PRJ="$DATA/projekt"
+if ! cmp -s "$S/WERSJA" "$PRJ/WERSJA" 2>/dev/null; then
+  mkdir -p "$PRJ/godot" "$PRJ/work"
+  # zawartość katalogu, nie katalog — gdy usunięcie się nie uda, cp nie tworzy podkatalogu w środku (Etap 266)
+  # Poprawka (2026-12-02): także assets — własne modele, kamuflaże, dźwięki i ikony Rozszerzonej (Etapy 289–293);
+  # wcześniej katalog nie trafiał do projektu roboczego i modele nowych maszyn były niewidoczne
+  for d in scripts scenes shaders tools bin assets; do [ -d "$S/godot/$d" ] || continue; rm -rf "$PRJ/godot/$d"; mkdir -p "$PRJ/godot/$d"; cp -rf "$S/godot/$d/." "$PRJ/godot/$d/"; done
+  for f in "$S"/godot/*; do [ -f "$f" ] && cp -f "$f" "$PRJ/godot/"; done
+  mkdir -p "$PRJ/godot/converted"
+  # Classic 1.0 (Etap 278): osobny kod i osobne dane użytkownika (nazwa projektu „OpenAirfix”), zasoby wspólne
+  mkdir -p "$PRJ/classic/godot"
+  for d in scripts scenes shaders tools bin; do rm -rf "$PRJ/classic/godot/$d"; mkdir -p "$PRJ/classic/godot/$d"; cp -rf "$S/classic/godot/$d/." "$PRJ/classic/godot/$d/"; done
+  for f in "$S"/classic/godot/*; do [ -f "$f" ] && cp -f "$f" "$PRJ/classic/godot/"; done
+  [ -e "$PRJ/classic/godot/converted" ] || ln -s ../../godot/converted "$PRJ/classic/godot/converted"
+  mkdir -p "$PRJ/work/research"
+  cp -f "$S"/work/research/* "$PRJ/work/research/" 2>/dev/null
+  [ -d "$PRJ/work/launcher_art" ] || cp -r "$S/work/launcher_art" "$PRJ/work/launcher_art" 2>/dev/null
+  chmod -R u+w "$PRJ/godot" "$PRJ/classic" "$PRJ/work"
+  cp -f "$S/WERSJA" "$PRJ/WERSJA"
+  # nowe klasy skryptów (class_name) trafiają do pamięci podręcznej Godota dopiero po imporcie (Etap 266)
+  for g in "$PRJ/godot" "$PRJ/classic/godot"; do
+    [ -f "$g/project.godot" ] && { "$OA_GODOT" --headless --path "$g" --import >/dev/null 2>&1 || true; }
+  done
+fi
+
+case "$1" in
+  --godot) shift; exec "$OA_GODOT" "$@" ;;            # Godot obrazu (np. --godot --path "$OA_PROJECT_DIR/classic/godot")
+  --katalog-danych) echo "$DATA"; exit 0 ;;
+esac
+exec "$HERE/usr/bin/openairfix-launcher" "$@"

@@ -1,0 +1,6 @@
+add_executable(gti2png main.cpp)
+target_link_libraries(gti2png PRIVATE oaformats tinygltf)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(gti2png PRIVATE -Wall -Wextra)
+endif()
+install(TARGETS gti2png RUNTIME DESTINATION bin)

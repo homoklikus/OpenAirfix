@@ -1,0 +1,6 @@
+add_executable(ccf2gltf main.cpp)
+target_link_libraries(ccf2gltf PRIVATE oaformats tinygltf)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(ccf2gltf PRIVATE -Wall -Wextra)
+endif()
+install(TARGETS ccf2gltf RUNTIME DESTINATION bin)

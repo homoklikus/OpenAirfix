@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.20)
+project(OpenAirfix VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
+
+option(OPENAIRFIX_BUILD_TOOLS "Narzędzia konwersji (ccf2gltf, ...)" ON)
+option(OPENAIRFIX_BUILD_LAUNCHER "Launcher (SDL3 + Dear ImGui)" ON)
+option(OPENAIRFIX_BUILD_GDEXTENSION "GDExtension dla Godot 4 (wymaga godot-cpp)" OFF)
+
+add_subdirectory(third_party)
+add_subdirectory(libs/oaformats)
+add_subdirectory(libs/oaafs)
+
+if(OPENAIRFIX_BUILD_TOOLS)
+  add_subdirectory(tools/ccf2gltf)
+  add_subdirectory(tools/gti2png)
+  add_subdirectory(tools/level2godot)
+  add_subdirectory(tools/text2json)
+  add_subdirectory(tools/dialogue2json)
+  add_subdirectory(tools/oa_test_mcp)
+  add_subdirectory(tools/afsc)
+endif()
+
+if(OPENAIRFIX_BUILD_LAUNCHER)
+  find_package(SDL3 CONFIG QUIET)
+  if(SDL3_FOUND)
+    add_subdirectory(apps/launcher)
+  else()
+    message(STATUS "SDL3 nie znaleziony — launcher pominięty (pakiet libsdl3-dev albo SDL3_DIR)")
+  endif()
+endif()
+
+if(OPENAIRFIX_BUILD_GDEXTENSION)
+  add_subdirectory(godot/extension)
+endif()

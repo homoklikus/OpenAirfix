@@ -1,0 +1,6 @@
+add_executable(level2godot main.cpp)
+target_link_libraries(level2godot PRIVATE oaformats tinygltf)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(level2godot PRIVATE -Wall -Wextra)
+endif()
+install(TARGETS level2godot RUNTIME DESTINATION bin)

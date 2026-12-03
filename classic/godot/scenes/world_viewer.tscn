@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://converted/worlds/allied_1.glb" id="1_world"]
+
+[sub_resource type="Environment" id="Environment_neutral"]
+background_mode = 1
+background_color = Color(0.42, 0.44, 0.47, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.45
+
+[node name="WorldViewer" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_neutral")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.383, 0.3214, 0, 0.6428, 0.766, -0.5, -0.6634, 0.5567, 0, 2, 0)
+light_energy = 1.1
+
+[node name="World" parent="." instance=ExtResource("1_world")]
+
+[node name="OrbitCamera3D" type="OrbitCamera3D" parent="."]
+fov = 60.0
+near = 0.05
+far = 2000.0
+current = true
+target = Vector3(5.75, 8, 10)
+distance = 45.0
+max_distance = 400.0
+min_distance = 1.0
+yaw_degrees = 35.0
+pitch_degrees = 40.0

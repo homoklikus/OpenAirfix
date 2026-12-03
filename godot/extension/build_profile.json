@@ -1,0 +1,17 @@
+{
+	"enabled_classes": [
+	 "BoxShape3D",
+	 "Camera3D",
+	 "Engine",
+	 "InputEventMouseButton",
+	 "InputEventMouseMotion",
+	 "Node3D",
+	 "OS",
+	 "PhysicsDirectSpaceState3D",
+	 "PhysicsRayQueryParameters3D",
+	 "PhysicsShapeQueryParameters3D",
+	 "Resource",
+	 "Shape3D",
+	 "World3D"
+	]
+}

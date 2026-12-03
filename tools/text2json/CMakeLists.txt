@@ -1,0 +1,6 @@
+add_executable(text2json main.cpp)
+target_link_libraries(text2json PRIVATE oaformats tinygltf)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(text2json PRIVATE -Wall -Wextra)
+endif()
+install(TARGETS text2json RUNTIME DESTINATION bin)

@@ -1,0 +1,21 @@
+OpenAirfix — wersja przenośna (AppImage)
+
+Obraz zawiera wyłącznie kod projektu OpenAirfix, narzędzia konwersji i silnik Godot. NIE zawiera plików ani
+zasobów gry Airfix Dogfighter: do gry potrzebna jest własna, legalna instalacja oryginału. Zasoby konwertuje gracz
+sam (launcher → Narzędzia → Konwertuj); trafiają one wyłącznie do katalogu „OpenAirfix-dane” obok pliku AppImage.
+
+Wyjątek: obraz zbudowany lokalnie może zawierać pliki z katalogu work/ projektu (ilustracje launchera
+work/launcher_art i tabelę parametrów samolotów work/research/aircraft_types.json). Takiego obrazu nie należy
+rozpowszechniać — służy do użytku własnego.
+
+Składniki i licencje:
+- Godot Engine 4.7.2 — MIT, (c) Godot Engine contributors, Juan Linietsky, Ariel Manzur — https://godotengine.org/license
+- godot-cpp (wiązania GDExtension) — MIT, (c) Godot Engine contributors
+- SDL 3.4.20 — zlib, (c) Sam Lantinga
+- Dear ImGui v1.92.9b — MIT, (c) Omar Cornut
+- tinygltf v2.9.6 — MIT, (c) Syoyo Fujita, Aurélien Chatelain i współautorzy
+- nlohmann/json 3.10.4 — MIT, (c) Niels Lohmann
+- stb_image / stb_image_write — MIT albo domena publiczna, Sean Barrett
+- Kaitai Struct C++ runtime 0.11 — MIT, (c) Kaitai Project
+- Czcionki: Oswald i Barlow — SIL Open Font License 1.1; Special Elite — Apache 2.0
+Pełne teksty licencji bibliotek: katalog third_party/ w repozytorium projektu (pliki LICENSE i nagłówki).

@@ -1,0 +1,30 @@
+; OpenAirfix Classic 1.0 — zamrożona wersja wierna oryginałowi (Etap 277; kod nie jest dalej rozwijany)
+
+config_version=5
+
+[application]
+
+config/name="OpenAirfix"
+config/description="OpenAirfix — prototyp misji (scenes/mission.tscn) i przeglądarki skonwertowanych zasobów."
+run/main_scene="res://scenes/frontend.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[autoload]
+
+DisplayHub="*res://scripts/display.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/dpi/allow_hidpi=true
+
+[rendering]
+
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=1
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.42, 0.44, 0.47, 1)

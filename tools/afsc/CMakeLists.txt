@@ -1,0 +1,6 @@
+add_executable(afsc main.cpp)
+target_link_libraries(afsc PRIVATE oaafs)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(afsc PRIVATE -Wall -Wextra)
+  target_link_options(afsc PRIVATE -static-libstdc++ -static-libgcc)
+endif()

@@ -1,0 +1,77 @@
+66c66
+<             chunk_type::cc_name__string: str
+---
+>             chunk_type::cc_name__string: cc_string
+140a141,148
+>   cc_string:
+>     # OpenAirfix: dodane (zamiast wbudowanego 'str', którego backend C++ nie łączy z typami użytkownika w switch)
+>     seq:
+>       - id: len
+>         type: u4
+>       - id: value
+>         type: strz
+>         size: len
+268c276
+<       - id: float
+---
+>       - id: float_v
+272c280
+<       - id: char
+---
+>       - id: char_v
+276c284
+<       - id: int
+---
+>       - id: int_v
+284c292
+<       - id: int
+---
+>       - id: int_v
+292c300
+<       - id: int
+---
+>       - id: int_v
+315c323
+<       - id: int
+---
+>       - id: int_v
+325c333
+<       - id: float
+---
+>       - id: float_v
+358c366
+<       - id: float
+---
+>       - id: float_v
+378c386
+<       - id: float
+---
+>       - id: float_v
+430c438
+<       - id: bool
+---
+>       - id: bool_v
+469c477
+<       - id: bool
+---
+>       - id: bool_v
+473c481
+<       - id: bool
+---
+>       - id: bool_v
+482c490
+<       - id: int
+---
+>       - id: int_v
+486c494
+<       - id: int
+---
+>       - id: int_v
+541c549
+<       - id: char
+---
+>       - id: char_v
+545c553
+<       - id: bool
+---
+>       - id: bool_v

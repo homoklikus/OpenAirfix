@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenAirfix
+GenericName=Air combat game port
+Comment=Port gry Airfix Dogfighter na silnik Godot (wymaga własnej instalacji gry)
+Exec=openairfix-launcher
+Icon=openairfix
+Terminal=false
+Categories=Game;

@@ -1,0 +1,6 @@
+add_executable(dialogue2json main.cpp)
+target_link_libraries(dialogue2json PRIVATE oaformats tinygltf)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(dialogue2json PRIVATE -Wall -Wextra)
+endif()
+install(TARGETS dialogue2json RUNTIME DESTINATION bin)
