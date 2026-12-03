@@ -640,3 +640,18 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   hamowanie i poziomowanie, lot w bok, obrót w prawo i zatrzymanie, tryb Etapu 289 bez zmian), `heli_e8` i `jet_e8`
   bez błędów, regresja AM1 44.82 / AxM2 96.55 / AxM5 106.68 / AM3 467.03 = baza; na PC przez MCP: Hoverfly w basenie
   tropikalnym — W wznosi i trzyma zawis, ↑ leci w przód.
+
+## Etap 304 — E10 (część 7): ekran „Gra sieciowa” (2026-12-03)
+
+- `godot/scripts/net_ext.gd` (`OaNetExt`, dziedziczy po `OaDogfightExt`) — pkt 15: zakładki **„Załóż grę”** (siatka map:
+  gotowe mapy i zachowane mapy z generatora możliwe w sieci; maszyna, maks. graczy, boty u serwera, limity, gra
+  zespołowa, życia; „Uruchom serwer”) i **„Dołącz do gry”** (lista serwerów z sieci lokalnej: nazwa, mapa, gracze,
+  adres; odświeżanie co 2 s i przyciskiem; „Dołącz”, brakująca mapa pobierana od serwera jak dotąd). Start przez
+  `frontend._start_dogfight` bez okna „Ustawienia gracza”. Maszyny Rozszerzonego pomijane (w sieci tylko maszyny gry).
+- **Baseny w sieci:** stałe poziomy Rozszerzonego (`OaLevelGen.BUILTIN_LEVELS`) nie są już blokowane przy zakładaniu
+  serwera — klienci Rozszerzonego składają je lokalnie (Etap 296b); dom złożony z generatora dalej tylko bez sieci.
+  Tymczasowe mapy z generatora nie są pokazywane (tylko zachowane).
+- Okno MmMultiplayer oryginału zostaje pod klawiszem D (nazwa serwera, ustawienia trybu).
+- Testy: zrzuty `OA_MENU_STATE=net` / `net:1`; serwer pojedynku „Basen” (headless) widoczny na liście klienta
+  (TestBasen, Basen, 1/8); klient `--net-join` dołączył do serwera w basenie i pojawił się (0x92), serwer: „Gracz
+  przyłączył się do gry”; na PC przez MCP: menu → Gra sieciowa.

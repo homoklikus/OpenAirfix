@@ -93,6 +93,7 @@ var df_ext: OaDogfightExt = null   # Etap 299 (E10): ekran „Pojedynek” [rozs
 var camp_ext: OaCampaignExt = null   # Etap 300 (E10): ekran „Kampania” [rozszerzenie]
 var hangar_ext: OaHangarExt = null   # Etap 301 (E10): ekran „Hangar” [rozszerzenie]
 var set_ext: OaSettingsExt = null   # Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
+var net_ext: OaNetExt = null   # Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
 var kamp_from_ext := false         # odprawa otwarta z ekranu „Kampania” — powrót tam
 var start_now := false
 
@@ -259,6 +260,10 @@ func _ready() -> void:
 		set_ext.show_behind_parent = true
 		set_ext.visible = false
 		add_child(set_ext)
+		net_ext = OaNetExt.new(self)
+		net_ext.show_behind_parent = true
+		net_ext.visible = false
+		add_child(net_ext)
 		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
@@ -297,6 +302,13 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("net"):
+				_open_net_ext()
+				net_ext.ntab = 1 if st.ends_with(":1") else 0
+				print("NETEXT mapy=%d %s" % [net_ext.net_levels.size(), str(net_ext.net_levels)])
+				if st.ends_with(":1"):
+					await get_tree().create_timer(3.0).timeout
+					print("NETEXT serwery=%d" % df_servers.size())
 			elif st.begins_with("set"):
 				_open_settings_ext()
 				set_ext.tab = int(st.substr(4, 1)) if st.length() > 4 else 0
@@ -465,7 +477,7 @@ func _process(_d: float) -> void:
 				_pick_default_aircraft()
 		_cheat_screen = cs
 	_link_hl_step(_d)
-	if screen == "dogfight" or screen == "mmmulti":
+	if screen == "dogfight" or screen == "mmmulti" or screen == "netext":
 		_df_net_poll(_d)
 	tip_time = tip_time + _d if screen == "main" else 0.0
 	# dźwięki menu (Dogfighter.exe 0x4052f0: Sound\Frontend — 0 over, 1 selecting, 2 button_down, 3 selecting,
@@ -573,6 +585,22 @@ func _menu_ext_sync() -> void:
 		set_ext.visible = screen == "setext"
 		set_ext.active = screen == "setext"
 		set_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "setext" else Control.MOUSE_FILTER_IGNORE
+	if net_ext:
+		net_ext.visible = screen == "netext"
+		net_ext.active = screen == "netext"
+		net_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "netext" else Control.MOUSE_FILTER_IGNORE
+
+# Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
+func _open_net_ext() -> void:
+	if net_ext == null:
+		_activate_main(2)
+		return
+	df_levels.clear()
+	df_levels.assign(OaHouseLevel.all_levels())
+	df_servers.clear()
+	screen = "netext"
+	net_ext.open()
+	_menu_ext_sync()
 
 # Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
 func _open_settings_ext() -> void:
@@ -635,7 +663,7 @@ func _gui_input(e: InputEvent) -> void:
 	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
 	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
 	if e is InputEventMouse:
-		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else null))))
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else (net_ext if screen == "netext" and net_ext else null)))))
 		if target:
 			if OS.has_environment("OA_MENU_LOG"):
 				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
@@ -681,10 +709,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext"]
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext", "netext"]
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif not screen in ["main", "dfext", "kampext", "hangar", "setext"]:
+	elif not screen in ["main", "dfext", "kampext", "hangar", "setext", "netext"]:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
@@ -1759,7 +1787,9 @@ func _start_dogfight() -> void:
 	var lvl: String = df_levels[df["level"]]
 	OaMenuExt.remember({"tryb": "pojedynek", "poziom": lvl})   # Etap 298: „Kontynuuj”
 	var net_args := []
-	if int(df["net"]) == 1 and OaCompositeWorld.is_composite(String(OaHouseLevel.parse_level(OaHouseLevel.load_bytes(lvl)).get("world", ""))):
+	# Etap 304: stałe poziomy Rozszerzonego (baseny) w sieci — klienci Rozszerzonego składają je lokalnie (Etap 296b)
+	var builtin := OaLevelGen.BUILTIN_LEVELS.any(func(b): return String(b["name"]) == lvl)
+	if int(df["net"]) == 1 and not builtin and OaCompositeWorld.is_composite(String(OaHouseLevel.parse_level(OaHouseLevel.load_bytes(lvl)).get("world", ""))):
 		_toast("Poziom z domem złożonym - tylko bez sieci.")   # Etap 287: plik domu nie jest przesyłany klientom
 		return
 	if int(df["net"]) == 1:
@@ -1776,7 +1806,7 @@ func _start_dogfight() -> void:
 			# GetRemoteFile 0x1005c290) z paskiem DownloadProgress, zapis do User\Save\Levels portu
 			if not await _download_level(String(sv["address"]), int(sv["port"]), lvl):
 				_toast("Nie udało się pobrać poziomu %s." % lvl)
-				screen = "mmmulti" if mmmulti else "main"
+				screen = "netext" if net_ext and screen == "netext" else ("mmmulti" if mmmulti else "main")
 				return
 			df_levels.assign(OaHouseLevel.all_levels())
 		net_args = ["--net-join=%s:%d" % [sv["address"], sv["port"]]]
@@ -1787,7 +1817,7 @@ func _start_dogfight() -> void:
 		"--timelimit=%d" % DF_TIMES[df["time"]], "--fraglimit=%d" % DF_FRAGS[df["frags"]],
 		"--teamplay=%d" % (1 if df["team"] else 0), "--aircraft=" + DF_AIRCRAFT[df["ac"]],
 		"--language=" + language]
-	if screen == "dfext":
+	if screen == "dfext" or screen == "netext":
 		args.append("--no-player-settings")   # Etap 299: maszyna wybrana na ekranie „Pojedynek”
 	if df_from_mm and int(df["net"]) == 1:   # Etap 210: serwer z okna MmMultiplayer — zmienne DogfightSetup [kod]
 		args[2] = "--timelimit=%d" % int(Controls.get_var("dogfight_timelimit", "0"))

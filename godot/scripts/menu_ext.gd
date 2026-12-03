@@ -728,7 +728,7 @@ func activate(i: int) -> void:
 		"misje": fe.call("_toast", L("Pojedyncze misje ze scenariuszem — wkrótce. Powtórka misji kampanii: klawisz S.",
 			"Scenario missions — coming soon. Replay campaign missions: key S."))
 		"pojedynek": fe.call("_open_dogfight_ext")
-		"siec": fe.call("_activate_main", 2)
+		"siec": fe.call("_open_net_ext")
 		"hangar": fe.call("_open_hangar")
 		"warsztat": fe.call("_activate_main", 5)
 		"edytor": fe.call("_activate_main", 6)
