@@ -1189,7 +1189,8 @@ func _exit_tree() -> void:
 	Skins.clear_cache()
 
 func _quit() -> void:
-	Engine.set_meta("oa_frontend_screen", "main")
+	Engine.set_meta("oa_frontend_screen", "warsztat" if Engine.has_meta("oa_paint_from_workshop") else "main")   # Etap 306: powrót do Warsztatu
+	Engine.remove_meta("oa_paint_from_workshop")
 	get_tree().change_scene_to_file("res://scenes/frontend.tscn")
 
 # ------------------------------------------------------------------ test (OA_PR_TEST=1)

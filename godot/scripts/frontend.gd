@@ -95,6 +95,7 @@ var hangar_ext: OaHangarExt = null   # Etap 301 (E10): ekran „Hangar” [rozsz
 var set_ext: OaSettingsExt = null   # Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
 var net_ext: OaNetExt = null   # Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
 var pil_ext: OaPilotsExt = null   # Etap 305 (E10): ekran „Piloci” [rozszerzenie]
+var ws_ext: OaWorkshopExt = null   # Etap 306 (E10): ekran „Warsztat” [rozszerzenie]
 var kamp_from_ext := false         # odprawa otwarta z ekranu „Kampania” — powrót tam
 var start_now := false
 
@@ -269,7 +270,13 @@ func _ready() -> void:
 		pil_ext.show_behind_parent = true
 		pil_ext.visible = false
 		add_child(pil_ext)
+		ws_ext = OaWorkshopExt.new(self)
+		ws_ext.show_behind_parent = true
+		ws_ext.visible = false
+		add_child(ws_ext)
 		_menu_ext_sync()
+		if screen == "warsztat":   # powrót z pokoju malowania (Etap 306)
+			_open_workshop.call_deferred()
 	edit = LineEdit.new()
 	edit.visible = false
 	edit.max_length = 15
@@ -307,6 +314,10 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("warsztat"):
+				_open_workshop()
+				await get_tree().process_frame
+				print("WARSZTAT maszyna=%s naklejki=%d model=%s" % [ws_ext._type(), ws_ext.stickers.size(), ws_ext.model != null])
 			elif st.begins_with("pil"):
 				_open_pilots()
 				if st.ends_with(":new"):
@@ -603,6 +614,19 @@ func _menu_ext_sync() -> void:
 		pil_ext.visible = screen == "pilext"
 		pil_ext.active = screen == "pilext"
 		pil_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "pilext" else Control.MOUSE_FILTER_IGNORE
+	if ws_ext:
+		ws_ext.visible = screen == "warsztat"
+		ws_ext.active = screen == "warsztat"
+		ws_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "warsztat" else Control.MOUSE_FILTER_IGNORE
+
+# Etap 306 (E10): ekran „Warsztat” [rozszerzenie]
+func _open_workshop() -> void:
+	if ws_ext == null:
+		_activate_main(5)
+		return
+	screen = "warsztat"
+	ws_ext.open()
+	_menu_ext_sync()
 
 # Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
 func _open_net_ext() -> void:
@@ -677,7 +701,7 @@ func _gui_input(e: InputEvent) -> void:
 	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
 	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
 	if e is InputEventMouse:
-		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else (net_ext if screen == "netext" and net_ext else (pil_ext if screen == "pilext" and pil_ext else null))))))
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else (net_ext if screen == "netext" and net_ext else (pil_ext if screen == "pilext" and pil_ext else (ws_ext if screen == "warsztat" and ws_ext else null)))))))
 		if target:
 			if OS.has_environment("OA_MENU_LOG"):
 				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
@@ -723,10 +747,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext", "netext", "pilext"]
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext", "netext", "pilext", "warsztat"]
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif not screen in ["main", "dfext", "kampext", "hangar", "setext", "netext", "pilext"]:
+	elif not screen in ["main", "dfext", "kampext", "hangar", "setext", "netext", "pilext", "warsztat"]:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
@@ -1410,7 +1434,10 @@ func _activate_main(a: int) -> void:
 			_gp().open_roster(pilot)
 		4: _open_mmoptions()
 		2: _open_mmmulti()   # Etap 210: MmMultiplayer (Dogfighter.exe 0x40b430) zamiast okna pojedynku
-		5: get_tree().change_scene_to_file("res://scenes/paintroom.tscn")   # pokój malowania (Etap 76)
+		5:
+			if screen == "warsztat":
+				Engine.set_meta("oa_paint_from_workshop", true)   # Etap 306: powrót do Warsztatu
+			get_tree().change_scene_to_file("res://scenes/paintroom.tscn")   # pokój malowania (Etap 76)
 		6:   # edytor domu (Etap 79); Etap 172: przed edytorem ekran ładowania — ProgressInit / ProgressRange(0, 50) /
 			# ProgressRange(50, 100) / ProgressExit przy wczytaniu domu i katalogu (Dogfighter.exe 0x429a95…0x429c48) [kod]
 			loading_idx = randi() % 25 + 1

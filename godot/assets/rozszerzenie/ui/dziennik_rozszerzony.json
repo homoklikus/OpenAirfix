@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 306,
+      "tytul": "Warsztat",
+      "tytul_en": "Workshop",
+      "opis": "Kamuflaż i trzy naklejki na podglądzie 3D, zapis jako Twoja maszyna.",
+      "opis_en": "Camouflage and three stickers on a 3D preview, saved as your aircraft.",
+      "obraz": "f16",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 305,
       "tytul": "Nowy ekran pilotów",
       "tytul_en": "New pilots screen",
       "opis": "Logowanie, nowy pilot ze zdjęciem i karta pilota ze statystykami i medalami.",
       "opis_en": "Log in, enlist a pilot with a photo, and a pilot card with stats and medals.",
-      "obraz": "menu",
-      "nowe": true
+      "obraz": "menu"
     },
     {
       "data": "03.12.2026",

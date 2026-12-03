@@ -669,3 +669,14 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   i `OA_OLD_MENU`.
 - Testy: na PC przez MCP — start gry → ekran Piloci (Test), Nowy pilot → „Proba2” + zdjęcie → Zaciągnij → karta,
   Usuń → Tak → lista z Test, Enter → menu główne; `OA_PL_TEST` 24/24, `OA_OPT_TEST` 18/18.
+
+## Etap 306 — E10 (część 9): ekran „Warsztat” (2026-12-03)
+
+- `godot/scripts/workshop_ext.gd` (`OaWorkshopExt`, dziedziczy po `OaHangarExt`) — pkt 17: lista maszyn i podgląd 3D jak
+  Hangar, kamuflaże, trzy naklejki (wierzch skrzydła, spód skrzydła, ogon) z siatki naklejek gry i własnych
+  (`Skins.sticker_names`, przewijanie kółkiem), nakładane na model na żywo; „Zapisz jako moją maszynę” — zmienne
+  `playertype` / `playerskin` / `playersticker1…3` (te same co okno „Ustawienia gracza” pojedynku) i maszyna na ekranie
+  Pojedynek; „Edytor naklejek” otwiera pokój malowania oryginału, wyjście z niego wraca do Warsztatu
+  (`oa_paint_from_workshop`). Na pasku: konstruktor maszyn z części — w przygotowaniu.
+- Testy: na PC przez MCP — menu → Warsztat → Spitfire, naklejki Airfix (wierzch) i kokarda (ogon) widoczne na modelu →
+  Zapisz → Edytor naklejek → pokój malowania → Wyjście → Tak → z powrotem w Warsztacie z zapisanymi naklejkami.

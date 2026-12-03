@@ -730,7 +730,7 @@ func activate(i: int) -> void:
 		"pojedynek": fe.call("_open_dogfight_ext")
 		"siec": fe.call("_open_net_ext")
 		"hangar": fe.call("_open_hangar")
-		"warsztat": fe.call("_activate_main", 5)
+		"warsztat": fe.call("_open_workshop")
 		"edytor": fe.call("_activate_main", 6)
 		"ustawienia": fe.call("_open_settings_ext")
 		"oprojekcie":
