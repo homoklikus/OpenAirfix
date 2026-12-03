@@ -13,6 +13,16 @@ var ntab := 0                 # 0 załóż, 1 dołącz
 var sel_srv := 0
 var net_levels: Array = []    # [poziom, czy z generatora]
 var nscroll := 0
+var name_edit: LineEdit   # nazwa serwera (zmienna gamename, jak okno MmMultiplayer)
+
+func _ready() -> void:
+	super._ready()
+	name_edit = LineEdit.new()
+	name_edit.max_length = 31   # NetServerInfo: 32 bajty z zerem (net_udp.gd)
+	name_edit.visible = false
+	name_edit.text_changed.connect(func(t): Controls.set_var("gamename", t.strip_edges()))
+	name_edit.text_submitted.connect(func(_t): name_edit.release_focus())
+	add_child(name_edit)
 
 func open() -> void:
 	maps_meta = load_meta()
@@ -27,10 +37,18 @@ func open() -> void:
 	net_levels.sort_custom(func(a, b): return _cat(a) < _cat(b) if _cat(a) != _cat(b) else a.to_lower() < b.to_lower())
 	if sel_map == "" or not net_levels.has(sel_map):
 		sel_map = net_levels[0] if not net_levels.is_empty() else ""
+	if name_edit:
+		name_edit.text = Controls.get_var("gamename", "")
 	if fe:
 		fe.set("df_from_mm", false)
 		fe.call("_df_discover")
 	queue_redraw()
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	if name_edit and not visible and name_edit.visible:
+		name_edit.visible = false
+		name_edit.release_focus()
 
 func _servers() -> Array:
 	return (fe.get("df_servers") as Array) if fe else []
@@ -149,7 +167,7 @@ func _draw_net_settings() -> void:
 	if gname == "":
 		gname = String(fe.get("pilot")) if String(fe.get("pilot")) != "" else "OpenAirfix"
 	if ntab == 0:
-		_text(f_bar_b, mb.position + Vector2(56, 24) * _s, L("MAPA  ·  NAZWA SERWERA: ", "MAP  ·  SERVER NAME: ") + gname, fs(13), Color("c8bf9f"))
+		_text(f_bar_b, mb.position + Vector2(56, 24) * _s, L("MAPA", "MAP"), fs(13), Color("c8bf9f"))
 		_text(f_osw, mb.position + Vector2(56, 52) * _s, _clip(f_osw, _lname(sel_map) if sel_map != "" else "—", fs(22), 540 * _s), fs(22), Color("f3e5bd"))
 	else:
 		var sv := _servers()
@@ -162,7 +180,22 @@ func _draw_net_settings() -> void:
 		ac = "AcSpitfire"   # maszyny Rozszerzonego tylko bez sieci (Etap 289)
 		df["ac"] = acs.find(ac)
 	_stepper(346, L("Maszyna", "Aircraft"), _ac_name(ac), "ac")
+	name_edit.visible = ntab == 0 and visible
 	if ntab == 0:
+		# nazwa serwera (pole tekstowe; pusta — pseudonim pilota)
+		var nr := R(1242, 790, 610, 44)
+		_text(f_bar_b, P(1242, 780), L("NAZWA SERWERA", "SERVER NAME"), fs(13), Color("c8bf9f"))
+		draw_rect(nr, Color("2b3122"))
+		draw_rect(nr, Color("e3c97e") if name_edit.has_focus() else Color("6f7852"), false, maxf(1.0, 2 * _s))
+		name_edit.position = nr.position + Vector2(10, 2) * _s
+		name_edit.size = nr.size - Vector2(20, 4) * _s
+		name_edit.placeholder_text = gname
+		name_edit.add_theme_font_override("font", f_bar_b)
+		name_edit.add_theme_font_size_override("font_size", fs(18))
+		name_edit.add_theme_color_override("font_color", Color("f1e8cf"))
+		name_edit.add_theme_color_override("font_placeholder_color", Color("8e9478"))
+		name_edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		name_edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		var times: Array = fe.get("DF_TIMES")
 		var frags: Array = fe.get("DF_FRAGS")
 		var lives: Array = fe.get("DF_LIVES")
@@ -182,7 +215,6 @@ func _draw_net_settings() -> void:
 		]:
 			_stepper(y, row[0], row[1], row[2])
 			y += 58
-		_text(f_bar, P(1242, 790), L("Nazwę serwera ustawisz w oknie gry sieciowej oryginału (klawisz D).", "Set the server name in the original multiplayer window (key D)."), fs(13), Color("c8bf9f"))
 	else:
 		_text(f_bar, P(1242, 430), L("Mapę, limity i boty ustala serwer.", "The server sets the map, limits and bots."), fs(16), C_CREAM)
 		_text(f_bar, P(1242, 456), L("Brakującą mapę gra pobierze od serwera.", "A missing map is downloaded from the server."), fs(16), C_CREAM)
@@ -214,6 +246,11 @@ func _gui_input(e: InputEvent) -> void:
 
 func _nav(e: InputEvent) -> void:
 	if not visible or not active:
+		return
+	if name_edit and name_edit.has_focus():
+		if e.is_action_pressed("ui_cancel"):
+			name_edit.release_focus()
+			get_viewport().set_input_as_handled()
 		return
 	var handled := true
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB:

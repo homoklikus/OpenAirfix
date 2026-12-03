@@ -180,6 +180,12 @@ Trzecia plansza (`Kampania.dc.html`). Ekran „Pojedynek” wdrożony w Etapie 2
   maszyna dozwolona w misji (z odprawy), „Pełna odprawa” (oryginalna książka odprawy ze zdjęciami) i „Start misji”;
 - pasek klawiszy (↑ ↓ misja, Tab kampania, Enter, Esc).
 
+## Stan wdrożenia (2026-12-03 21:15)
+
+Wdrożone w grze: menu główne (298), Pojedynek (299), Kampania (300), Hangar (301), Ustawienia (302), śmigłowiec jak
+dron (303), Gra sieciowa (304, nazwa serwera 306b), Piloci (305), Warsztat (306). Odłożone: „Pojedyncze misje” —
+scenariusze kiedy indziej (decyzja użytkownika 21:11); konstruktor maszyn z części; kampania Pearl Harbor.
+
 ## Otwarte sprawy
 
 - Menu główne (Etap 298) i „Pojedynek” (Etap 299) wdrożone. Makieta „Kampania” — czeka na uwagi użytkownika.

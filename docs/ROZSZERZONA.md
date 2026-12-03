@@ -680,3 +680,5 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   (`oa_paint_from_workshop`). Na pasku: konstruktor maszyn z części — w przygotowaniu.
 - Testy: na PC przez MCP — menu → Warsztat → Spitfire, naklejki Airfix (wierzch) i kokarda (ogon) widoczne na modelu →
   Zapisz → Edytor naklejek → pokój malowania → Wyjście → Tak → z powrotem w Warsztacie z zapisanymi naklejkami.
+- **Etap 306b:** pole „Nazwa serwera” w zakładce „Załóż grę” (zmienna `gamename` jak w oknie MmMultiplayer, do 31 znaków;
+  puste — pseudonim pilota); test na PC przez MCP: wpisanie nazwy, potem wyczyszczenie.
