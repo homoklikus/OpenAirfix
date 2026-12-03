@@ -732,7 +732,7 @@ func activate(i: int) -> void:
 		"hangar": fe.call("_open_hangar")
 		"warsztat": fe.call("_activate_main", 5)
 		"edytor": fe.call("_activate_main", 6)
-		"ustawienia": fe.call("_open_mmoptions")
+		"ustawienia": fe.call("_open_settings_ext")
 		"oprojekcie":
 			about = true
 			queue_redraw()

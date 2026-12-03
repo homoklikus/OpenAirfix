@@ -92,6 +92,7 @@ var menu_ext: OaMenuExt = null   # Etap 298 (E10): nowe menu główne Rozszerzon
 var df_ext: OaDogfightExt = null   # Etap 299 (E10): ekran „Pojedynek” [rozszerzenie]
 var camp_ext: OaCampaignExt = null   # Etap 300 (E10): ekran „Kampania” [rozszerzenie]
 var hangar_ext: OaHangarExt = null   # Etap 301 (E10): ekran „Hangar” [rozszerzenie]
+var set_ext: OaSettingsExt = null   # Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
 var kamp_from_ext := false         # odprawa otwarta z ekranu „Kampania” — powrót tam
 var start_now := false
 
@@ -254,6 +255,10 @@ func _ready() -> void:
 		hangar_ext.show_behind_parent = true
 		hangar_ext.visible = false
 		add_child(hangar_ext)
+		set_ext = OaSettingsExt.new(self)
+		set_ext.show_behind_parent = true
+		set_ext.visible = false
+		add_child(set_ext)
 		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
@@ -292,6 +297,12 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("set"):
+				_open_settings_ext()
+				set_ext.tab = int(st.substr(4, 1)) if st.length() > 4 else 0
+				if st.length() > 6:
+					set_ext.ctab = int(st.substr(6, 1))
+				print("SETEXT zakładka=%d wiersze=%d" % [set_ext.tab, set_ext._rows().size()])
 			elif st.begins_with("hangar"):
 				_open_hangar(st.substr(7) if st.length() > 7 else "")
 				await get_tree().process_frame
@@ -558,6 +569,19 @@ func _menu_ext_sync() -> void:
 		hangar_ext.visible = screen == "hangar"
 		hangar_ext.active = screen == "hangar"
 		hangar_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "hangar" else Control.MOUSE_FILTER_IGNORE
+	if set_ext:
+		set_ext.visible = screen == "setext"
+		set_ext.active = screen == "setext"
+		set_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "setext" else Control.MOUSE_FILTER_IGNORE
+
+# Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
+func _open_settings_ext() -> void:
+	if set_ext == null:
+		_open_mmoptions()
+		return
+	screen = "setext"
+	set_ext.open()
+	_menu_ext_sync()
 
 # Etap 301 (E10): ekran „Hangar” — przegląd maszyn [rozszerzenie]
 func _open_hangar(t := "") -> void:
@@ -595,6 +619,9 @@ func _open_dogfight_ext() -> void:
 
 func _input(e: InputEvent) -> void:
 	# Etap 223: przycisk joysticka przy wierszu czekającym na klawisz w oknie Opcje (0x40d4a7) [kod]
+	if screen == "setext" and set_ext and e is InputEventJoypadButton and e.pressed and set_ext.joy(e.button_index):
+		get_viewport().set_input_as_handled()
+		return
 	if screen == "mmoptions" and mmopt and e is InputEventJoypadButton and e.pressed and mmopt.joy(e.button_index):
 		get_viewport().set_input_as_handled()
 		return
@@ -608,7 +635,7 @@ func _gui_input(e: InputEvent) -> void:
 	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
 	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
 	if e is InputEventMouse:
-		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else null)))
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else null))))
 		if target:
 			if OS.has_environment("OA_MENU_LOG"):
 				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
@@ -654,10 +681,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar"]
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext"]
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif not screen in ["main", "dfext", "kampext", "hangar"]:
+	elif not screen in ["main", "dfext", "kampext", "hangar", "setext"]:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:

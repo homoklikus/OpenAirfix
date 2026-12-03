@@ -608,3 +608,17 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Przycisk „Hangar” w menu bez znaczka „wkrótce”.
 - Testy: zrzuty `OA_MENU_STATE=hangar:<typ>` (`work/pomiary/etap301/test`); na PC przez MCP: menu → Hangar → F-16 →
   kamuflaż PolishAF → Leć w pojedynku → ekran Pojedynek z F-16.
+
+## Etap 302 — E10 (część 5): ekran „Ustawienia” (2026-12-03)
+
+- `godot/scripts/settings_ext.gd` (`OaSettingsExt`) — jeden ekran zamiast okna Opcji 460×360 i okien portu „Obraz”
+  / „Sterowanie”: zakładki **Gra** (język, „Pobieraj dziennik projektu z internetu” — pkt 23, pilot, katalog gry),
+  **Obraz** (tryb, rozmiar okna, V-Sync, limit klatek, MSAA, rozdzielczość 3D, anizotropia, skala interfejsu, HUD 16:9,
+  oświetlenie, cienie, poświata, gęstość efektów + opcje gry z oryginału: mapy światła, cienie maszyn, smugi, zasięg
+  widzenia, gamma), **Dźwięk** (efekty, muzyka, krok 5 %), **Sterowanie** (Samoloty / Bronie / Inne — przypisanie
+  klawisza lub przycisku pada: klik w wiersz → klawisz, najwyżej dwa, Esc — anuluj, „Przywróć domyślne klawisze”;
+  Pad, joystick i mysz; Śmigłowce — opis ustalonego sterowania „jak dron”, osobny zestaw po rozszerzeniu modelu lotu).
+- Zmiany zapisywane od razu; wiązania i opcje gry przez ten sam model co okno Opcji (`gui_options.gd`: `_assign`,
+  `apply`, `Controls.default_binds`), więc zgodne z `user.ini` gry. Okno Opcji 460×360 zostaje pod klawiszem O.
+- Testy: zrzuty `OA_MENU_STATE=set:<zakładka>[:<podzakładka>]` (`work/pomiary/etap302/test`); na PC przez MCP: menu →
+  Ustawienia → Dźwięk → muzyka 80 → 75 → 80 %. `OA_OPT_TEST` 18/18, `OA_PL_TEST` 24/24.

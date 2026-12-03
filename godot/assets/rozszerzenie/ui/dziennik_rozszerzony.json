@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 302,
+      "tytul": "Nowe ustawienia",
+      "tytul_en": "New settings",
+      "opis": "Gra, obraz, dźwięk i sterowanie w jednym ekranie — zmiany zapisują się od razu.",
+      "opis_en": "Game, graphics, sound and controls on one screen — changes save immediately.",
+      "obraz": "menu",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 301,
       "tytul": "Hangar",
       "tytul_en": "Hangar",
       "opis": "Przegląd wszystkich 17 maszyn: obracany model, osiągi, kamuflaże i lot jednym kliknięciem.",
       "opis_en": "All 17 aircraft: rotating model, performance, camouflages and one-click flight.",
-      "obraz": "f16",
-      "nowe": true
+      "obraz": "f16"
     },
     {
       "data": "03.12.2026",
