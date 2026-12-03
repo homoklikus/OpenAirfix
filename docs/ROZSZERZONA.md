@@ -526,3 +526,33 @@
 - Katalog projektu na dysku użytkownika nie jest repozytorium Gita; commit przygotowany w kopii roboczej w chmurze.
 - Zasada 5 (decyzja użytkownika): każdy udany test trafia na GitHub; skrypt paczki `tools/github/pakiet.sh`.
 
+
+## Etap 298 — E10 (część 1): nowe menu główne (2026-12-03)
+
+Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): `docs/E10_INTERFEJS_USTALENIA.md`.
+
+- `godot/scripts/menu_ext.gd` (`OaMenuExt`) — menu główne według zatwierdzonej makiety, zamiast obrazkowego menu 640×480
+  oryginału. Plansza 1920×1080 skalowana do wysokości ekranu, wyśrodkowana w polu 16:9; pasy boczne z przedłużenia
+  krawędzi tła (przyciemnione), dolny pasek na całą szerokość. Rysowane w pikselach ekranu (czcionki w rozmiarze
+  docelowym, ikony SVG renderowane w rozmiarze docelowym) — ostre w 3440×1440.
+- Nagłówek: kokarda, własne skrzydełka z kokardą (logo Airfix nie jest rysowane — pkt 3), „OpenAirfix” + „EXTENDED”,
+  dopisek „ROZSZERZONY” tylko po polsku, podtytuł maszynowy. Menu: Kontynuuj (ostatnia rozgrywka z `openairfix.cfg`
+  [rozszerzony] ostatnio — kampania / pojedynek z poziomem / misja z generatora), Kampania, Pojedyncze misje (wkrótce),
+  Pojedynek, Gra sieciowa, Hangar (wkrótce), Warsztat (pokój malowania), Edytor poziomów, Ustawienia, O projekcie
+  (autorzy, licencje, przycisk do napisów oryginału z danych gry), Wyjście. Mysz, strzałki / Enter, pad (ui_*); stare
+  skróty klawiszowe (S, B, G, K, O, D, M, P, Esc) działają dalej.
+- Karta „Wersja rozszerzona”, „Dziennik projektu” (pkt 23): 4 ostatnie wpisy z `docs/dziennik_rozszerzony.json`
+  pobieranego w tle z GitHuba (`raw.githubusercontent.com`, limit 6 s), kopia w `user://dziennik_rozszerzony.json`,
+  bez sieci — kopia albo plik dołączony do gry (`godot/assets/rozszerzenie/ui/dziennik_rozszerzony.json`). Wyłączenie
+  pobierania: `openairfix.cfg` [rozszerzony] `dziennik_z_sieci=false` (przełącznik w Ustawieniach — z nowym ekranem
+  ustawień). Pasek u dołu: pilot (klik → karta pilota / logowanie) i liczby z danych (maszyny, poziomy, baseny, nowe
+  maszyny, gracze w sieci).
+- Okna frontendu (piloci, opcje, pojedynek, gra sieciowa) zostają na razie w starym stylu nad nowym tłem
+  (przyciemnionym) — kolejne ekrany według makiet. `OA_OLD_MENU=1` — dawne menu (porównania).
+- Zasoby (do repozytorium): tło menu od użytkownika (`ui/menu_tlo.png`), czcionki OFL / Apache skopiowane do
+  `godot/assets/rozszerzenie/czcionki` z licencjami, miniatury dziennika z renderów własnych modeli (`ui/dziennik/`).
+- **Dziennik — zasada:** przy każdym udanym etapie Rozszerzonego dopisać wpis na górze `docs/dziennik_rozszerzony.json`
+  (i tę samą treść w `godot/assets/rozszerzenie/ui/`), przed wysyłką na GitHub.
+- Testy: zrzuty `OA_MENU_SHOT` (PL / EN 1920×1080, 3440×1440, okno „O projekcie”, fokus klawiatury) w
+  `work/pomiary/etap298/test`; `OA_OPT_TEST` 18/18, `OA_PL_TEST` 24/24; na PC przez MCP: logowanie → nowe menu →
+  Pojedynek otwiera okno pojedynku.

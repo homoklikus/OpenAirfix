@@ -21,5 +21,7 @@ Wymagane jest zachowanie informacji o prawach autorskich — pliki `LICENSE` i n
 | `fonts/` | Barlow (google/fonts) | Regular, SemiBold | SIL OFL 1.1 (`fonts/OFL-Barlow.txt`) | `Barlow-*.ttf` |
 | `fonts/` | Special Elite (google/fonts) | Regular | Apache 2.0 (`fonts/LICENSE-SpecialElite.txt`) | `SpecialElite-Regular.ttf` |
 
+Kopie czcionek (Oswald Medium/SemiBold, Barlow, Special Elite) z licencjami są też w `godot/assets/rozszerzenie/czcionki` — używa ich menu Rozszerzonego (Etap 298).
+
 **SDL3** (3.4.x, licencja zlib) nie jest kopiowany: pochodzi z systemu (`find_package(SDL3)`, np. pakiet deweloperski
 dystrybucji) albo z własnej kompilacji wskazanej przez `SDL3_DIR`. Bez SDL3 launcher jest pomijany przy budowaniu.

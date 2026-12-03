@@ -1,0 +1,52 @@
+{
+  "opis": "Dziennik projektu OpenAirfix Rozszerzony — tylko aktualizacje wersji rozszerzonej (pkt 23 w docs/E10_INTERFEJS_USTALENIA.md). Najnowsze na górze; gra pokazuje 4 pierwsze. Pole obraz: miniatura z godot/assets/rozszerzenie/ui/dziennik/<obraz>.png (264×120); brak pliku = ikona.",
+  "wersja": 1,
+  "wpisy": [
+    {
+      "data": "03.12.2026",
+      "etap": 298,
+      "tytul": "Nowe menu główne",
+      "tytul_en": "New main menu",
+      "opis": "Ostre w każdej rozdzielczości, z dziennikiem projektu.",
+      "opis_en": "Sharp at any resolution, with a project log.",
+      "obraz": "menu",
+      "nowe": true
+    },
+    {
+      "data": "02.12.2026",
+      "etap": 295,
+      "tytul": "Basen tropikalny",
+      "tytul_en": "Tropical pool",
+      "opis": "Wieża do skoków, wyspy z palmami, brodzik.",
+      "opis_en": "Diving tower, palm islands, paddling pool.",
+      "obraz": "basen_tropikalny"
+    },
+    {
+      "data": "02.12.2026",
+      "etap": 294,
+      "tytul": "Kryty basen",
+      "tytul_en": "Indoor pool",
+      "opis": "Nowe pomieszczenie z wodą do pojedynków.",
+      "opis_en": "A new room with water for dogfights.",
+      "obraz": "kryty_basen"
+    },
+    {
+      "data": "02.12.2026",
+      "etap": 293,
+      "tytul": "F-16 Fighting Falcon",
+      "tytul_en": "F-16 Fighting Falcon",
+      "opis": "Odrzutowiec z polską szachownicą.",
+      "opis_en": "A jet fighter in Polish markings.",
+      "obraz": "f16"
+    },
+    {
+      "data": "02.12.2026",
+      "etap": 291,
+      "tytul": "Śmigłowce",
+      "tytul_en": "Helicopters",
+      "opis": "Hoverfly i Kolibri — model lotu i boty.",
+      "opis_en": "Hoverfly and Kolibri — flight model and bots.",
+      "obraz": "smiglowce"
+    }
+  ]
+}

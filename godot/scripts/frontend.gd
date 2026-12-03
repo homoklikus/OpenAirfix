@@ -88,6 +88,7 @@ var message_until := 0.0
 var edit: LineEdit
 var note := ""
 var dump := false
+var menu_ext: OaMenuExt = null   # Etap 298 (E10): nowe menu główne Rozszerzonego [rozszerzenie]
 var start_now := false
 
 func _ready() -> void:
@@ -230,6 +231,14 @@ func _ready() -> void:
 		Engine.set_meta("oa_custom_cursor", true)   # zdejmowany w OaDisplay.quit (Etap 108, R6)
 	snd = OaSound.new()
 	add_child(snd)
+	# Etap 298 (E10): nowe menu główne (scripts/menu_ext.gd) — rysowane pod oknami frontendu (show_behind_parent),
+	# zamiast obrazkowego menu 640×480; okna (piloci, opcje, pojedynek, gra sieciowa) zostają na wierzchu [rozszerzenie]
+	if not OS.has_environment("OA_OLD_MENU"):
+		menu_ext = OaMenuExt.new(self)
+		menu_ext.show_behind_parent = true
+		menu_ext.test_no_net = OS.has_environment("OA_NO_NET")
+		add_child(menu_ext)
+		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
 	edit.max_length = 15
@@ -254,6 +263,20 @@ func _ready() -> void:
 		_pl_test.call_deferred()
 	if OS.has_environment("OA_TIP_TEST"):
 		_tip_test.call_deferred()
+	if OS.has_environment("OA_MENU_SHOT"):   # test Etapu 298: zrzut nowego menu; OA_MENU_STATE=focus:N | about
+		(func():
+			screen = "main"
+			if gp:
+				gp.stack.clear()
+			var st := OS.get_environment("OA_MENU_STATE")
+			if st.begins_with("focus:") and menu_ext:
+				menu_ext.focus = int(st.substr(6))
+			elif st == "about" and menu_ext:
+				menu_ext.about = true
+			print("MENU_EXT rozmiar=%s/%s widoczne=%s aktywne=%s dziennik=%d (%s) pozycje=%d" % [menu_ext.size if menu_ext else Vector2.ZERO, size, menu_ext.visible if menu_ext else false,
+				menu_ext.active if menu_ext else false, menu_ext.log_entries.size() if menu_ext else 0,
+				menu_ext.log_source if menu_ext else "", OaMenuExt.ITEMS.size()])
+			_fe_shot(OS.get_environment("OA_MENU_SHOT"))).call_deferred()
 
 # Test podpowiedzi menu głównego (Etap 120): OA_TIP_TEST=quit [OA_SHOT=plik.png]
 func _tip_test() -> void:
@@ -374,6 +397,7 @@ var _cheat_screen := ""
 
 func _process(_d: float) -> void:
 	queue_redraw()
+	_menu_ext_sync()
 	# obiekt ekranu wyboru misji żyje od wejścia do wyjścia do menu (kody znikają z nim — RemoveCheat 0x4015e5,
 	# postęp czytany z profilu przy tworzeniu) [kod]
 	var cs := "m" if screen in ["missel", "brief", "loading"] else ""
@@ -471,6 +495,14 @@ func _mmopt_result(r: String) -> void:
 		"port": screen = "options"
 
 # Tab w oknach pilotów przechwytywany przed nawigacją fokusu Godota (ukryte pole nazwy)
+const MENU_EXT_SCREENS := ["main", "pilots", "options", "video", "ctl", "message", "dogfight", "mmoptions", "mmmulti"]
+func _menu_ext_sync() -> void:
+	if menu_ext == null:
+		return
+	menu_ext.visible = screen in MENU_EXT_SCREENS
+	menu_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "main" else Control.MOUSE_FILTER_IGNORE
+	menu_ext.active = screen == "main"
+
 func _input(e: InputEvent) -> void:
 	# Etap 223: przycisk joysticka przy wierszu czekającym na klawisz w oknie Opcje (0x40d4a7) [kod]
 	if screen == "mmoptions" and mmopt and e is InputEventJoypadButton and e.pressed and mmopt.joy(e.button_index):
@@ -522,13 +554,20 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+	var ext_bg := menu_ext != null and menu_ext.visible
+	if not ext_bg:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+	elif screen != "main":
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
-	_draw_backdrop()
+	if not ext_bg:
+		_draw_backdrop()
 	OaUi.base_xform = _xform()
 	draw_set_transform_matrix(_xform())
 	match screen:
-		"main", "pilots", "options", "video", "ctl", "message", "dogfight", "mmoptions", "mmmulti": _draw_main()
+		"main", "pilots", "options", "video", "ctl", "message", "dogfight", "mmoptions", "mmmulti":
+			if not ext_bg:
+				_draw_main()
 		"missel": _draw_missel()
 		"brief": _draw_brief()
 		"loading": _draw_loading()
@@ -1188,6 +1227,7 @@ func _activate_main(a: int) -> void:
 				single = false
 				selected = _max_sel()
 				_pick_default_aircraft()
+				OaMenuExt.remember({"tryb": "kampania", "strona": side})   # Etap 298: „Kontynuuj”
 				screen = "missel"
 				kb_focus = -1
 		3:   # pilot → MmPilotRoster bieżącego pilota (0x409a8b…0x409ab0) [kod]
@@ -1587,6 +1627,7 @@ func _df_action(k: String) -> void:
 
 func _start_dogfight() -> void:
 	var lvl: String = df_levels[df["level"]]
+	OaMenuExt.remember({"tryb": "pojedynek", "poziom": lvl})   # Etap 298: „Kontynuuj”
 	var net_args := []
 	if int(df["net"]) == 1 and OaCompositeWorld.is_composite(String(OaHouseLevel.parse_level(OaHouseLevel.load_bytes(lvl)).get("world", ""))):
 		_toast("Poziom z domem złożonym - tylko bez sieci.")   # Etap 287: plik domu nie jest przesyłany klientom
@@ -1931,6 +1972,7 @@ func _gen_world(ws: Array, sd: int) -> String:
 # Etap 286 (E7) [rozszerzenie]: misja z generatora (OaLevelGen.generate_mission) — losowy dom pojedynku, trudność
 # i samolot z okna pojedynku (wiersze „Generator poziomów” i „Samolot”), start jak misja pojedyncza (bez zapisu profilu).
 func _start_generated() -> void:
+	OaMenuExt.remember({"tryb": "generator"})   # Etap 298: „Kontynuuj”
 	var ws := OaLevelGen.worlds()
 	if ws.is_empty():
 		_toast("Brak danych kolizji domów (converted/collision).")
