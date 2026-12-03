@@ -4,13 +4,22 @@
   "wpisy": [
     {
       "data": "03.12.2026",
+      "etap": 305,
+      "tytul": "Nowy ekran pilotów",
+      "tytul_en": "New pilots screen",
+      "opis": "Logowanie, nowy pilot ze zdjęciem i karta pilota ze statystykami i medalami.",
+      "opis_en": "Log in, enlist a pilot with a photo, and a pilot card with stats and medals.",
+      "obraz": "menu",
+      "nowe": true
+    },
+    {
+      "data": "03.12.2026",
       "etap": 304,
       "tytul": "Nowa gra sieciowa",
       "tytul_en": "New multiplayer screen",
       "opis": "Załóż grę lub dołącz z listy serwerów — baseny działają też w sieci.",
       "opis_en": "Host or join from the server list — pools now work online too.",
-      "obraz": "kryty_basen",
-      "nowe": true
+      "obraz": "kryty_basen"
     },
     {
       "data": "03.12.2026",

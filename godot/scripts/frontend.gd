@@ -94,6 +94,7 @@ var camp_ext: OaCampaignExt = null   # Etap 300 (E10): ekran „Kampania” [roz
 var hangar_ext: OaHangarExt = null   # Etap 301 (E10): ekran „Hangar” [rozszerzenie]
 var set_ext: OaSettingsExt = null   # Etap 302 (E10): ekran „Ustawienia” [rozszerzenie]
 var net_ext: OaNetExt = null   # Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
+var pil_ext: OaPilotsExt = null   # Etap 305 (E10): ekran „Piloci” [rozszerzenie]
 var kamp_from_ext := false         # odprawa otwarta z ekranu „Kampania” — powrót tam
 var start_now := false
 
@@ -264,6 +265,10 @@ func _ready() -> void:
 		net_ext.show_behind_parent = true
 		net_ext.visible = false
 		add_child(net_ext)
+		pil_ext = OaPilotsExt.new(self)
+		pil_ext.show_behind_parent = true
+		pil_ext.visible = false
+		add_child(pil_ext)
 		_menu_ext_sync()
 	edit = LineEdit.new()
 	edit.visible = false
@@ -302,6 +307,11 @@ func _ready() -> void:
 				menu_ext.focus = int(st.substr(6))
 			elif st == "about" and menu_ext:
 				menu_ext.about = true
+			elif st.begins_with("pil"):
+				_open_pilots()
+				if st.ends_with(":new"):
+					pil_ext._new()
+				print("PILEXT piloci=%d wybrany=%s tryb=%s" % [pilots.size(), pil_ext._R_name, pil_ext.mode])
 			elif st.begins_with("net"):
 				_open_net_ext()
 				net_ext.ntab = 1 if st.ends_with(":1") else 0
@@ -589,6 +599,10 @@ func _menu_ext_sync() -> void:
 		net_ext.visible = screen == "netext"
 		net_ext.active = screen == "netext"
 		net_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "netext" else Control.MOUSE_FILTER_IGNORE
+	if pil_ext:
+		pil_ext.visible = screen == "pilext"
+		pil_ext.active = screen == "pilext"
+		pil_ext.mouse_filter = Control.MOUSE_FILTER_STOP if screen == "pilext" else Control.MOUSE_FILTER_IGNORE
 
 # Etap 304 (E10): ekran „Gra sieciowa” [rozszerzenie]
 func _open_net_ext() -> void:
@@ -663,7 +677,7 @@ func _gui_input(e: InputEvent) -> void:
 	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
 	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
 	if e is InputEventMouse:
-		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else (net_ext if screen == "netext" and net_ext else null)))))
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else (camp_ext if screen == "kampext" and camp_ext else (hangar_ext if screen == "hangar" and hangar_ext else (set_ext if screen == "setext" and set_ext else (net_ext if screen == "netext" and net_ext else (pil_ext if screen == "pilext" and pil_ext else null))))))
 		if target:
 			if OS.has_environment("OA_MENU_LOG"):
 				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
@@ -709,10 +723,10 @@ static func _in_poly(p: Vector2, poly: Array) -> bool:
 # ------------------------------------------------------------------ rysowanie
 
 func _draw() -> void:
-	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext", "netext"]
+	var ext_bg := (menu_ext != null and menu_ext.visible) or screen in ["dfext", "kampext", "hangar", "setext", "netext", "pilext"]
 	if not ext_bg:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-	elif not screen in ["main", "dfext", "kampext", "hangar", "setext", "netext"]:
+	elif not screen in ["main", "dfext", "kampext", "hangar", "setext", "netext", "pilext"]:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))   # okno nad nowym menu — przyciemnienie tła
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
@@ -1389,6 +1403,9 @@ func _activate_main(a: int) -> void:
 				screen = "missel"
 				kb_focus = -1
 		3:   # pilot → MmPilotRoster bieżącego pilota (0x409a8b…0x409ab0) [kod]
+			if pil_ext:
+				_open_pilots()   # Etap 305: karta pilota w nowym ekranie
+				return
 			screen = "pilots"
 			_gp().open_roster(pilot)
 		4: _open_mmoptions()
@@ -1415,6 +1432,13 @@ func _gp() -> RefCounted:
 	return gp
 
 func _open_pilots() -> void:
+	# Etap 305 (E10): nowy ekran „Piloci” zamiast okien MmLogin / MmNewPilot / MmPilotRoster [rozszerzenie]
+	# (stare okna zostają dla testu OA_PL_TEST i OA_OLD_MENU)
+	if pil_ext and not OS.has_environment("OA_PL_TEST"):
+		screen = "pilext"
+		pil_ext.open()
+		_menu_ext_sync()
+		return
 	screen = "pilots"
 	_gp().stack.clear()
 	gp.open_login(true)

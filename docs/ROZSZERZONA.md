@@ -655,3 +655,17 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Testy: zrzuty `OA_MENU_STATE=net` / `net:1`; serwer pojedynku „Basen” (headless) widoczny na liście klienta
   (TestBasen, Basen, 1/8); klient `--net-join` dołączył do serwera w basenie i pojawił się (0x92), serwer: „Gracz
   przyłączył się do gry”; na PC przez MCP: menu → Gra sieciowa.
+
+## Etap 305 — E10 (część 8): ekran „Piloci” (2026-12-03)
+
+- `godot/scripts/pilots_ext.gd` (`OaPilotsExt`) — jeden ekran zamiast okien MmLogin / MmNewPilot / MmPilotRoster /
+  „Skasuj pilota” / MmLoginQuit: lista pilotów (zdjęcie, stopień, znacznik zalogowanego), karta wybranego (zdjęcie,
+  pseudonim, stopień i punkty, postęp kampanii, 6 statystyk z tekstami pakietu języka, medale z dużym obrazem i opisem
+  — tekst przez `mission_game.decode_game_text`, polskie litery), „Zaloguj”, „Nowy pilot” (pseudonim do 15 znaków,
+  siatka zdjęć z danych gry, komunikaty przy złej / zajętej nazwie), „Usuń” z potwierdzeniem (plik przemianowany na
+  `.roster.usuniety` jak dotąd), „Wyjście z gry” z potwierdzeniem (gdy nikt nie jest zalogowany). Zapis przez
+  `frontend._create_pilot` / `_select_pilot` (format profilu oryginału).
+- Otwierany przy starcie gry, z menu (pilot na dolnym pasku), Esc w menu. Stare okna zostają dla `OA_PL_TEST`
+  i `OA_OLD_MENU`.
+- Testy: na PC przez MCP — start gry → ekran Piloci (Test), Nowy pilot → „Proba2” + zdjęcie → Zaciągnij → karta,
+  Usuń → Tak → lista z Test, Enter → menu główne; `OA_PL_TEST` 24/24, `OA_OPT_TEST` 18/18.
