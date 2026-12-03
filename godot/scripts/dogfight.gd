@@ -118,6 +118,9 @@ func setup(g: Node3D, lvl: String, bots: int, frag_lim: int, time_lim: float, te
 		_status_test.call_deferred()
 	if g.autopilot == "dogfight" or OS.has_environment("OA_DF_SPAWN_IDLE"):   # OA_DF_SPAWN_IDLE: pojawienie bez lotu (test R13, Etap 210)
 		state = 2                 # test bez okna (autopilot) [projekt własny]
+	elif g.df_skip_settings:
+		# Etap 299 (E10): maszyna wybrana przed startem na ekranie „Pojedynek” — od razu jak po „Graj!” [rozszerzenie]
+		on_settings_closed.call_deferred(String(players[0]["type"]))
 	else:
 		settings = Settings.new()
 		g.hud.add_child(settings)

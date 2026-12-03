@@ -576,3 +576,9 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   tylko lokalnie).
 - Testy: zrzuty `OA_MENU_STATE=dfext` / `dfext:gen` (generuje „Basen tropikalny 4821”) w `work/pomiary/etap299/test`;
   na PC przez MCP: menu → Pojedynek → Basen tropikalny, zmiana maszyny → Start → okno gracza w basenie tropikalnym.
+- **Poprawki po Etapie 299 (uwagi użytkownika, 2026-12-03):** (1) start z nowego ekranu „Pojedynek” pomija okno
+  „Ustawienia gracza” — maszyna jest wybrana przed startem (`--no-player-settings` → `mission_game.df_skip_settings`,
+  `dogfight.gd` od razu jak po „Graj!”; kamuflaż z ostatnich ustawień). (2) Miniatury basenów w dzienniku i na kartach
+  map to teraz zrzuty z gry (aktualny wygląd), nie stare podglądy z Blendera: `OA_NO_HUD=1` (nowy przełącznik testowy —
+  zrzut bez HUD), `OA_CAM_POS` / `OA_CAM_LOOK`, `--bots=0`; źródła w `work/pomiary/etap299/min`. (3) Frontend przekazuje
+  mysz do nowych ekranów, gdy trafia najpierw do niego (ekrany rysowane pod frontendem).

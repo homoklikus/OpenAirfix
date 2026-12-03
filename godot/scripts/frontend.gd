@@ -549,6 +549,16 @@ func _input(e: InputEvent) -> void:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouse or e is InputEventKey:
 		tip_time = 0.0   # 0x409751: zdarzenie zeruje licznik podpowiedzi
+	# Etap 299: nowe ekrany są rysowane pod frontendem (show_behind_parent), więc mysz może trafić najpierw tutaj —
+	# przekazanie do aktywnego ekranu Rozszerzonego (bez tego pierwsze kliknięcie po zamknięciu okna ginęło)
+	if e is InputEventMouse:
+		var target: Control = menu_ext if screen == "main" and menu_ext and menu_ext.visible else (df_ext if screen == "dfext" and df_ext else null)
+		if target:
+			if OS.has_environment("OA_MENU_LOG"):
+				print("FRONTEND przekazuje %s → %s" % [e.get_class(), target.name])
+			target._gui_input(e)
+			accept_event()
+			return
 	if screen == "pilots" and gp and e is InputEventMouseMotion:
 		gp.motion(_xform().affine_inverse() * e.position)
 	if screen == "pilots" and gp and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -1691,6 +1701,8 @@ func _start_dogfight() -> void:
 		"--timelimit=%d" % DF_TIMES[df["time"]], "--fraglimit=%d" % DF_FRAGS[df["frags"]],
 		"--teamplay=%d" % (1 if df["team"] else 0), "--aircraft=" + DF_AIRCRAFT[df["ac"]],
 		"--language=" + language]
+	if screen == "dfext":
+		args.append("--no-player-settings")   # Etap 299: maszyna wybrana na ekranie „Pojedynek”
 	if df_from_mm and int(df["net"]) == 1:   # Etap 210: serwer z okna MmMultiplayer — zmienne DogfightSetup [kod]
 		args[2] = "--timelimit=%d" % int(Controls.get_var("dogfight_timelimit", "0"))
 		args[3] = "--fraglimit=%d" % int(Controls.get_var("dogfight_fraglimit", "0"))

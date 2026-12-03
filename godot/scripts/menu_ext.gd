@@ -610,6 +610,8 @@ func _link_at(p: Vector2) -> String:
 	return ""
 
 func _gui_input(e: InputEvent) -> void:
+	if OS.has_environment("OA_MENU_LOG") and e is InputEventMouseButton:
+		print("MENU zdarzenie %s" % e)
 	if e is InputEventMouseMotion:
 		var h := _hit(e.position)
 		var lh := _link_at(e.position)
@@ -621,6 +623,8 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
+		if OS.has_environment("OA_MENU_LOG"):
+			print("MENU klik %s hit=%d aktywne=%s rects=%d" % [e.position, _hit(e.position), active, _rects.size()])
 		var lk := _link_at(e.position)
 		if lk != "":
 			_link(lk)

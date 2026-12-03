@@ -33,6 +33,7 @@ var dogfight_level := ""
 var df_bots := 3
 var df_bots_set := false   # Etap 284: serwer ma boty tylko z jawnym --bots=N
 var df_lives := 0   # Etap 284 (E6) [rozszerzenie]: życia w pojedynku (0 — bez limitu, jak oryginał)
+var df_skip_settings := false   # Etap 299 (E10): maszyna wybrana na ekranie „Pojedynek” — bez okna „Ustawienia gracza” [rozszerzenie]
 var df_fraglimit := 10
 var df_timelimit := 0.0
 var df_teamplay := false
@@ -249,6 +250,7 @@ func _parse_args() -> void:
 		elif a.begins_with("--timelimit="): df_timelimit = float(a.substr(12))
 		elif a.begins_with("--teamplay="): df_teamplay = a.substr(11) in ["1", "true", "tak"]
 		elif a.begins_with("--lives="): df_lives = maxi(0, int(a.substr(8)))   # Etap 284 (E6): tryb „Ostatni w powietrzu”
+		elif a == "--no-player-settings": df_skip_settings = true
 		# Ziarno losowania (Etap 111, test): oryginał losuje od srand(timeGetTime()) przy starcie (Dogfighter.exe
 		# 0x41609e) [kod], więc bez ziarna przebiegi się różnią (jak w porcie: globalny generator Godota).
 		# --seed=N ustala ciąg dla powtarzalnych przebiegów testowych [projekt własny].
@@ -5654,6 +5656,7 @@ func _room_obj_geo(room: String) -> Dictionary:
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.visible = not OS.has_environment("OA_NO_HUD")   # test: zrzut bez HUD (miniatury, Etap 299)
 	add_child(hud)
 	var keys := MenuKeys.new()
 	keys.game = self
