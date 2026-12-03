@@ -596,3 +596,15 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Teksty misji tylko z danych gry gracza w czasie gry (nic nie trafia do repozytorium).
 - Testy: zrzut `OA_MENU_STATE=kamp` (`work/pomiary/etap300/test`); na PC przez MCP: logowanie → Kampania → Pełna
   odprawa → Esc wraca do ekranu kampanii → Start misji → misja 1 Aliantów wystartowała (Hawker Hurricane).
+
+## Etap 301 — E10 (część 4): ekran „Hangar” (2026-12-03)
+
+- `godot/scripts/hangar_ext.gd` (`OaHangarExt`) — przegląd maszyn (pkt 16): lista 17 maszyn w grupach Alianci / Oś /
+  Rozszerzony, model 3D w osobnym SubViewport (obraca się sam; przeciąganie — obrót, kółko — przybliżenie; śmigła się
+  kręcą; światło podglądu jak w oknie gracza), strona i kraj (NATY z pliku .object gry), krótki opis (tekst własny),
+  paski osiągów (prędkość, sterowność, paliwo, pancerz — jak w oknie gracza), kamuflaże (klik / ← → — model składany
+  od nowa, bo kamuflaż może podmieniać tylko część tekstur), „Leć w pojedynku” — ekran Pojedynek z tą maszyną
+  i kamuflażem.
+- Przycisk „Hangar” w menu bez znaczka „wkrótce”.
+- Testy: zrzuty `OA_MENU_STATE=hangar:<typ>` (`work/pomiary/etap301/test`); na PC przez MCP: menu → Hangar → F-16 →
+  kamuflaż PolishAF → Leć w pojedynku → ekran Pojedynek z F-16.

@@ -58,7 +58,7 @@ const ITEMS := [
 	["oprojekcie", "O projekcie", "About", "info"],
 	["wyjscie", "Wyjście", "Quit", "exit"],
 ]
-const SOON := ["misje", "hangar"]   # ekrany jeszcze niezrobione (E10 — kolejne makiety)
+const SOON := ["misje"]   # ekrany jeszcze niezrobione (E10 — kolejne makiety)
 
 const C_CREAM := Color("efe6cf")
 const C_INK := Color("2c2a1f")
@@ -729,7 +729,7 @@ func activate(i: int) -> void:
 			"Scenario missions — coming soon. Replay campaign missions: key S."))
 		"pojedynek": fe.call("_open_dogfight_ext")
 		"siec": fe.call("_activate_main", 2)
-		"hangar": fe.call("_toast", L("Hangar (przegląd maszyn) — wkrótce.", "Hangar (aircraft overview) — coming soon."))
+		"hangar": fe.call("_open_hangar")
 		"warsztat": fe.call("_activate_main", 5)
 		"edytor": fe.call("_activate_main", 6)
 		"ustawienia": fe.call("_open_mmoptions")
