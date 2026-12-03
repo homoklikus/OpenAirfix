@@ -7,6 +7,11 @@ Podejście jak w OpenMW: oryginalne zasoby gracza są konwertowane do współcze
 (glTF, PNG, WAV/OGG, JSON), a rozgrywka jest odtwarzana we własnym kodzie (GDExtension).
 Najpierw wierne odtworzenie oryginału, potem rozszerzenia.
 
+W repozytorium są dwie gry: **OpenAirfix Classic 1.0** (`classic/godot`, wierne odtworzenie oryginału, zamrożone)
+i **OpenAirfix Rozszerzona** (`godot`, rozwijana — plan i dziennik w `docs/ROZSZERZONA.md`).
+
+Licencja: **GNU AGPL 3.0** (`LICENSE`). Biblioteki zewnętrzne i czcionki — własne licencje (`third_party/README.md`).
+
 ## Zasady
 
 - Do działania wymagana jest legalna kopia gry. Repozytorium **nie zawiera** żadnych zasobów gry

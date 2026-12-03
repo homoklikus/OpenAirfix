@@ -19,3 +19,20 @@ godot/override.cfg
 Linux/.budowa/
 Linux/*.AppImage
 Linux/OpenAirfix-dane/
+
+# Etap 297 (publikacja na GitHubie): dodatkowe wykluczenia
+_to_delete/
+classic/godot/converted
+classic/godot/.godot/
+classic/godot/bin/*.so
+*.so
+*.dll
+Wydania/**/*.AppImage
+Wydania/**/*.tar.gz
+# kopie zapasowe plików sprzed zmian (tools/eNNNpre…) — historia jest teraz w Gicie
+tools/e[0-9]*
+tools/docs_review_pre/
+__pycache__/
+*.pyc
+# pliki tymczasowe testów
+godot/tests/_e29*

@@ -7,7 +7,7 @@ R=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$R/work/github"
 T=$(mktemp)
 cd "$R"
-tar --exclude='./work' --exclude='./_to_delete' --exclude='./build' --exclude='./build-*' \
+tar --exclude='./work' --exclude='_to_delete' --exclude='./build' --exclude='./build-*' \
     --exclude='./Linux/OpenAirfix-dane' --exclude='./Linux/.budowa' --exclude='*.AppImage' \
     --exclude='./Wydania/*/*.tar.gz' --exclude='./godot/converted' --exclude='./classic/godot/converted' \
     --exclude='./godot/.godot' --exclude='./classic/godot/.godot' --exclude='*.so' --exclude='*.dll' \
