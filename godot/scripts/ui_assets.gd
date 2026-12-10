@@ -119,8 +119,18 @@ static func font(name: String) -> BitmapFont:
 		return _fonts[name]
 	var f := BitmapFont.new()
 	f.load("Graphics/Fonts/" + name)
+	if name.begins_with("typewriter") and ResourceLoader.exists(HIRES_FONT) and OS.get_environment("OA_BITMAP_TEXT") != "1" \
+			and DisplayServer.get_name() != "headless":
+		f.hires = load(HIRES_FONT)
 	_fonts[name] = f
 	return f
+
+# The windows of the original (Esc menu, options, messages, the classic frontend screens) are drawn on a
+# 640×480 screen scaled to the window, so their bitmap typewriter font came out 2-4× blocky or blurred. Above 1.5×
+# a typewriter line is drawn with Special Elite (the Extended menus' typewriter face, OFL) at the screen's own
+# resolution, stretched to the bitmap line's width so every layout stays as it was. Slanted lines (briefing papers)
+# stay bitmap. OA_BITMAP_TEXT=1 turns it off. Crisp pixels keeps the bitmap too.
+const HIRES_FONT := "res://assets/rozszerzenie/czcionki/SpecialElite-Regular.ttf"
 
 static func to_game_bytes(s: String) -> PackedByteArray:
 	if _mg == null:
@@ -735,6 +745,7 @@ class BitmapFont extends RefCounted:
 	var hspace := 1
 	var height := 8
 	var polish := false    # czcionka ma stronę z polskimi literami (*_2.gti: typewriter, typewriter_small, aeroplane)
+	var hires: Font = null # OaUi.HIRES_FONT
 
 	func load(path_no_ext: String) -> void:
 		var txt := OaUi.read(path_no_ext + ".fnt")
@@ -801,8 +812,33 @@ class BitmapFont extends RefCounted:
 			w += char_w(c)
 		return w
 
+	# The line in the vector font at screen resolution (OaUi.HIRES_FONT); false: draw the bitmap.
+	func _draw_hires(ci: CanvasItem, p: Vector2, s: String, ab: Vector2, col: Color) -> bool:
+		var bx: Transform2D = OaUi.base_xform
+		var sc := ab.length()
+		var screen := bx.get_scale().x * sc   # screen pixels per game pixel
+		if screen < 1.5 or absf(ab.y) > 0.0005 or OaDisplay.crisp:
+			return false
+		var w := width(s) * screen            # the bitmap line's width on screen
+		var h := float(height) * screen
+		if w <= 0.0:
+			return true
+		var px := maxi(6, int(round(h * 1.05)))
+		var tw := hires.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if tw <= 0.0:
+			return false
+		var asc := hires.get_ascent(px)
+		var desc := hires.get_descent(px)
+		var o: Vector2 = bx * (p.floor() if absf(sc - 1.0) < 0.001 else p)
+		ci.draw_set_transform_matrix(Transform2D(0.0, Vector2(w / tw, 1.0), 0.0, o.round()))
+		ci.draw_string(hires, Vector2(0.0, round((h - asc - desc) * 0.5 + asc)), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+		ci.draw_set_transform_matrix(OaUi.base_xform)
+		return true
+
 	# Jeden wiersz: początek p (lewy górny róg), wektor (a, b) = skala·(cos, sin).
 	func draw_line(ci: CanvasItem, p: Vector2, s: String, ab := Vector2(1, 0), col := Color.BLACK) -> void:
+		if hires and _draw_hires(ci, p, s, ab, col):
+			return
 		var adv := 0.0
 		var sc := ab.length()
 		var ang := atan2(ab.y, ab.x)
