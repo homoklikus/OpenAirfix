@@ -16,6 +16,7 @@ const SHUTDOWN := 0x10000002       # zamknięcie (serwer → wszyscy przy Close;
 const VERIFIED := 0x10000003       # potwierdzenie komunikatu pewnego
 const PING := 0x10000004
 const PING_IDLE_MS := 1000
+const LOG_SENT_MAX := 512        # tests keep the last datagrams; a long server used to keep every one
 const PONG := 0x10000005
 const CONNECT := 0x10000006        # lokalnie u serwera: nowe połączenie (dane: adres tekstem)
 const DISCONNECT := 0x10000007     # lokalnie u serwera: połączenie zamknięte / zerwane
@@ -192,6 +193,8 @@ class Server:
 		sock.set_dest_address(ip, port)
 		sock.put_packet(pkt)
 		log_sent.append([ip, port, pkt])
+		if log_sent.size() > OaNetUdp.LOG_SENT_MAX:
+			log_sent.pop_front()
 		OaNetUdp.raw_log("< %s:%d %s" % [ip, port, pkt.hex_encode()])
 
 	func _find(ip: String, port: int) -> Conn:
@@ -384,6 +387,8 @@ class Client:
 		sock.set_dest_address(ip, port)
 		sock.put_packet(pkt)
 		log_sent.append([ip, port, pkt])
+		if log_sent.size() > OaNetUdp.LOG_SENT_MAX:
+			log_sent.pop_front()
 		OaNetUdp.raw_log("< %s:%d %s" % [ip, port, pkt.hex_encode()])
 
 	# EnumServers 0x10056300: Query na port, host = NULL → 255.255.255.255

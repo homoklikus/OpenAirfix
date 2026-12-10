@@ -333,6 +333,8 @@ func _start_mission() -> void:
 static var _log_file: FileAccess = null   # OA_LOG_FILE: dziennik zapisywany na bieżąco (stdout do pliku jest buforowany) [diagnostyka]
 func _log(s: String) -> void:
 	mission_log.append("[%7.2f] %s" % [time, s])
+	if mission_log.size() > 5000:   # a server runs for hours; the in-memory log used to grow without a limit
+		mission_log = mission_log.slice(-4000)
 	print("[%7.2f] %s" % [time, s])
 	if OS.has_environment("OA_LOG_FILE"):
 		if _log_file == null:   # dopisywanie (bez obcinania pliku przy ponownym otwarciu)
