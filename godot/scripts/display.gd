@@ -135,10 +135,13 @@ static func _headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 # zastosowanie trybu okna, V-Sync, MSAA i limitu klatek
+static var applied := false   # set once apply() has run, so a mission started directly can tell
 static func apply(tree: SceneTree) -> void:
+	applied = true
 	if not _loaded:
 		load_settings()
-	Engine.max_fps = fps_limit
+	# A headless run with no frame limit spins one core. Cap that at 60.
+	Engine.max_fps = 60 if fps_limit == 0 and _headless() else fps_limit
 	if tree and tree.root:
 		tree.root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X][MSAA.find(msaa) if msaa in MSAA else 1]
 		apply_viewport(tree.root, true)
