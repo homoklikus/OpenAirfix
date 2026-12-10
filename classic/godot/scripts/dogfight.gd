@@ -237,6 +237,7 @@ func _spawn(idx: int, at := {}) -> void:
 	game.by_name.erase("")
 	if not at.is_empty():
 		game.actors[uid]["node"].global_transform = Transform3D(at["basis"], at["pos"])
+		game.actors[uid]["node"].reset_physics_interpolation()   # placed, not flown there
 		if game.actors[uid]["node"] is OaAircraft:
 			game.aircraft_room_sync(game.actors[uid]["node"], String(at["room"]))
 	var a: Dictionary = game.actors[uid]
@@ -445,6 +446,8 @@ func status_text() -> String:
 	return s
 
 func step(delta: float) -> void:
+	if net:
+		net.correct_step(delta)   # smooth corrections of the other planes (net_game)
 	if over:
 		lbl_prompt.text = ""
 		# Etap 241: nowa runda u serwera (Refresh Dogfight.mode 0x10001dd8…, tylko NfServer::IsLocal) — gdy wszyscy

@@ -1507,8 +1507,11 @@ func _apply_game_event(code: int, ev: Dictionary) -> void:
 			match code:
 				SETPOS:
 					n.global_position = _gv(_rv3(d, 0))
+					n.reset_physics_interpolation()   # placed, not flown there
+					_vis_clear(uid2)
 				SETMATRIXROT:
 					n.global_transform.basis = basis_from_rows(_read_rows(d, 0))
+					n.reset_physics_interpolation()
 				SETROOM:
 					if n is OaAircraft and int(d.decode_u32(0)) > 0:
 						(n as OaAircraft).set_room(int(d.decode_u32(0)) - 1)
@@ -1576,6 +1579,12 @@ func _apply_state(uid: int, d: PackedByteArray) -> void:
 	if seq <= int(_state_seq.get(uid, -1)):
 		return   # 0x10028960: starszy numer odrzucony [kod]
 	_state_seq[uid] = seq
+	if not is_server and OaDisplay.smooth():
+		_pending[uid] = d   # applied in the next physics step (correct_step)
+		return
+	_set_state(uid, d)
+
+func _set_state(uid: int, d: PackedByteArray) -> void:
 	var n: OaAircraft = game.actors[uid]["node"]
 	var q := Quaternion(d.decode_float(0x13 + 4), d.decode_float(0x13 + 8), d.decode_float(0x13 + 12), d.decode_float(0x13))
 	n.global_transform = Transform3D(_S * Basis(q.normalized()) * _S * _rpi(), _gv(_rv3(d, 7)))
@@ -1587,6 +1596,68 @@ func _apply_state(uid: int, d: PackedByteArray) -> void:
 	n.throttle = d.decode_float(0x3f)
 	n.aileron = d.decode_float(0x43)
 	n.elevator = -d.decode_float(0x47)   # Etap 214: +0x448 oryginału = −(ster portu) [pomiar]
+
+# smooth corrections of the other planes (players' PCs). A state (133 ms) puts a
+# plane where its owner had it, from where this PC had flown it on since the last one (dead reckoning): typically
+# 1.5-3.5 frames of flight away, so it jumped several times a second, more the faster it flew. The simulation still
+# takes the state exactly (so the plane flies on correctly), but only in the next physics step, and the drawn model
+# keeps its place: it gets the difference (place and attitude) as an offset that fades over ~0.1 s. Over BLEND_MAX
+# (a respawn, a teleport) it still jumps. Not on the server: its copies of the players' planes stay exact for hits.
+const BLEND_TAU := 0.1
+const BLEND_MAX := 1.5
+var _pending := {}   # uid → the newest state not applied yet
+var _vis := {}       # uid → {"p": offset of place, "q": offset of attitude, "m": model node, "m0": its own transform}
+
+func correct_step(delta: float) -> void:
+	for uid in _pending.keys():
+		var d: PackedByteArray = _pending[uid]
+		_pending.erase(uid)
+		if not game.actors.has(uid) or not game.actors[uid]["alive"] or not (game.actors[uid]["node"] is OaAircraft):
+			continue
+		var n: OaAircraft = game.actors[uid]["node"]
+		var was: Transform3D = n.global_transform
+		_set_state(uid, d)
+		var cur: Transform3D = n.global_transform
+		var dp: Vector3 = was.origin - cur.origin
+		if dp.length() > BLEND_MAX or n.get_child_count() == 0:
+			_vis_clear(uid)
+			n.reset_physics_interpolation()
+			continue
+		var dq: Quaternion = was.basis.orthonormalized().get_rotation_quaternion() * cur.basis.orthonormalized().get_rotation_quaternion().inverse()
+		var v: Dictionary = _vis.get(uid, {})
+		if v.is_empty() or not is_instance_valid(v["m"]):
+			var m: Node3D = n.get_child(0)
+			v = {"p": Vector3(), "q": Quaternion.IDENTITY, "m": m, "m0": m.transform}
+		v["p"] = Vector3(v["p"]) + dp
+		v["q"] = (Quaternion(v["q"]) * dq).normalized()
+		_vis[uid] = v
+		if OS.has_environment("OA_BLEND_LOG"):
+			game._log("BLEND %d %d off=%s ang=%.4f" % [Time.get_ticks_usec(), uid, v["p"], Quaternion(v["q"]).get_angle()])
+	if _vis.is_empty():
+		return
+	var k: float = 1.0 - exp(-delta / BLEND_TAU)
+	for uid in _vis.keys():
+		var v: Dictionary = _vis[uid]
+		if not game.actors.has(uid) or not game.actors[uid]["alive"] or not is_instance_valid(v["m"]):
+			_vis_clear(uid)
+			continue
+		var n: Node3D = game.actors[uid]["node"]
+		v["p"] = Vector3(v["p"]) * (1.0 - k)
+		v["q"] = Quaternion.IDENTITY.slerp(Quaternion(v["q"]), 1.0 - k)
+		if Vector3(v["p"]).length() < 0.0005 and Quaternion(v["q"]).get_angle() < 0.001:
+			_vis_clear(uid)
+			continue
+		# drawn = (attitude offset · attitude, place + offset), model's own transform after it
+		var g: Transform3D = n.global_transform
+		var want := Transform3D(Basis(Quaternion(v["q"])) * g.basis, g.origin + Vector3(v["p"]))
+		(v["m"] as Node3D).transform = g.affine_inverse() * want * Transform3D(v["m0"])
+
+func _vis_clear(uid: int) -> void:
+	var v: Dictionary = _vis.get(uid, {})
+	if not v.is_empty() and is_instance_valid(v["m"]):
+		(v["m"] as Node3D).transform = v["m0"]
+	_vis.erase(uid)
+	_pending.erase(uid)
 
 func _send_state_now(uid: int) -> void:
 	if not game.actors.has(uid) or not (game.actors[uid]["node"] is OaAircraft) or not actor_net.has(uid):

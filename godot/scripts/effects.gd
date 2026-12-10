@@ -981,7 +981,7 @@ func _update_tail(e: Dictionary, dt: float) -> bool:
 		ac = game.actors[e["uid"]]
 	var cur: Vector3 = e["prev"]
 	if ok:
-		cur = (own as Node3D).global_position
+		cur = (own as Node3D).get_global_transform_interpolated().origin   # from the drawn plane
 	elif not c["triggered"]:
 		cluster_free(c)
 		return false

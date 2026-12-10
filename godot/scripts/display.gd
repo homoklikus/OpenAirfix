@@ -134,11 +134,29 @@ static func save_settings() -> void:
 static func _headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
+# smooth flight on a player's PC. The planes step 12 ms (83.3 Hz, AfVehicle) and Godot ran them from its
+# 60 Hz physics: one or two steps a frame (1-1-2), so the plane, and the world behind the following camera, jerked
+# about 20 times a second, more on a monitor above 60 Hz. Physics at 83 Hz steps every plane once a frame
+# (OaAircraft.tick_rate = the physics rate, 12.05 ms), and physics interpolation draws the planes between physics
+# frames; only the planes (mission_game.create_actor), everything else moves in _process as before. The camera,
+# crosshair and trails follow the drawn plane. The headless server keeps 60 Hz and the 12 ms step.
+# OA_SMOOTH=0 turns it off, OA_SMOOTH=1 forces it without a window (tests).
+const SMOOTH_HZ := 83
+static func smooth() -> bool:
+	var e := OS.get_environment("OA_SMOOTH")
+	return e == "1" or (e != "0" and not _headless())
+
 # zastosowanie trybu okna, V-Sync, MSAA i limitu klatek
 static func apply(tree: SceneTree) -> void:
 	if not _loaded:
 		load_settings()
 	Engine.max_fps = fps_limit
+	if smooth():
+		Engine.physics_ticks_per_second = SMOOTH_HZ
+		Engine.physics_jitter_fix = 0.0   # Godot: not with physics interpolation
+		if tree and tree.root:
+			tree.physics_interpolation = true
+			tree.root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # planes switch it on
 	if tree and tree.root:
 		tree.root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X][MSAA.find(msaa) if msaa in MSAA else 1]
 		apply_viewport(tree.root, true)
