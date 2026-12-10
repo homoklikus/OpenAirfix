@@ -66,9 +66,14 @@ public:
     std::optional<std::vector<uint8_t>> read(std::string_view path) const;
     bool exists(std::string_view path) const;
     const std::vector<std::shared_ptr<UpArchive>>& archives() const { return archives_; }
+    // A loose file in the game folder (case-insensitive) when the archives do not have it.
+    // The original reads those from disk. Empty when there is no game folder or no such file.
+    std::filesystem::path loose(std::string_view path) const;
+    const std::filesystem::path& game_dir() const { return game_dir_; }
 
 private:
     std::vector<std::shared_ptr<UpArchive>> archives_;
+    std::filesystem::path game_dir_;
 };
 
 } // namespace oa::formats

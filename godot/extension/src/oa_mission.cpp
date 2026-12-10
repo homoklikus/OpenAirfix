@@ -8,6 +8,8 @@
 #include <openairfix/formats/ccf_scene.hpp>
 
 #include <algorithm>
+#include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <godot_cpp/core/class_db.hpp>
@@ -140,6 +142,46 @@ PackedStringArray OaMission::list_game_files(const String& dir, const String& ex
             const String n(en.path.substr(pre.size()).c_str());
             if (!out.has(n)) out.push_back(n);
         }
+    // Loose files in that folder of the game directory, as the original lists the archive and the disk together.
+    namespace fs = std::filesystem;
+    const fs::path base = pk->game_dir();
+    if (!base.empty()) {
+        std::error_code ec;
+        fs::path cur = base;
+        std::string part;
+        bool found = true;
+        auto lower = [](std::string v) {
+            for (auto& c : v) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            return v;
+        };
+        const std::string dir_s = dir.utf8().get_data();
+        for (std::size_t i = 0; i <= dir_s.size() && found; ++i) {
+            if (i < dir_s.size() && dir_s[i] != '\\' && dir_s[i] != '/') { part += dir_s[i]; continue; }
+            if (part.empty()) continue;
+            found = false;
+            for (const auto& de : fs::directory_iterator(cur, ec)) {
+                const auto u = de.path().filename().u8string();
+                if (de.is_directory(ec) && lower(std::string(u.begin(), u.end())) == lower(part)) {
+                    cur = de.path();
+                    found = true;
+                    break;
+                }
+            }
+            part.clear();
+        }
+        if (found && cur != base) {
+            for (const auto& de : fs::directory_iterator(cur, ec)) {
+                if (!de.is_regular_file(ec)) continue;
+                const auto u = de.path().filename().u8string();
+                const std::string name(u.begin(), u.end());
+                if (name.size() < e.size() || lower(name.substr(name.size() - e.size())) != e) continue;
+                bool dup = false;
+                for (const String& have : out)
+                    if (lower(have.utf8().get_data()) == lower(name)) { dup = true; break; }
+                if (!dup) out.push_back(String::utf8(name.c_str()));
+            }
+        }
+    }
     return out;
 }
 

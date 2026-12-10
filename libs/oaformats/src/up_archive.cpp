@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
 
 #include <kaitai/kaitaistream.h>
@@ -142,6 +143,7 @@ std::vector<std::string> PackageSet::packlist_names(const std::filesystem::path&
 
 PackageSet PackageSet::open_game_dir(const std::filesystem::path& game_dir, std::string_view language) {
     PackageSet set;
+    set.game_dir_ = game_dir;
     auto names = packlist_names(game_dir, language);
     if (names.empty()) {
         names.push_back("Resource.up");
@@ -155,15 +157,35 @@ PackageSet PackageSet::open_game_dir(const std::filesystem::path& game_dir, std:
     return set;
 }
 
+std::filesystem::path PackageSet::loose(std::string_view path) const {
+    if (game_dir_.empty() || path.empty()) return {};
+    std::filesystem::path cur = game_dir_;
+    std::string part;
+    for (std::size_t i = 0; i <= path.size(); ++i) {
+        if (i < path.size() && path[i] != '\\' && path[i] != '/') { part += path[i]; continue; }
+        if (part.empty() || part == ".") { part.clear(); continue; }
+        if (part == "..") return {};
+        cur = find_ci(cur, part);
+        if (cur.empty()) return {};
+        part.clear();
+    }
+    std::error_code ec;
+    return std::filesystem::is_regular_file(cur, ec) ? cur : std::filesystem::path();
+}
+
 std::optional<std::vector<uint8_t>> PackageSet::read(std::string_view path) const {
     for (auto it = archives_.rbegin(); it != archives_.rend(); ++it)
         if (const UpEntry* e = (*it)->find(path)) return (*it)->read(*e);
+    if (const auto lp = loose(path); !lp.empty()) {
+        std::ifstream f(lp, std::ios::binary);
+        if (f) return std::vector<uint8_t>(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    }
     return std::nullopt;
 }
 
 bool PackageSet::exists(std::string_view path) const {
     return std::any_of(archives_.begin(), archives_.end(),
-                       [&](const auto& a) { return a->find(path) != nullptr; });
+                       [&](const auto& a) { return a->find(path) != nullptr; }) || !loose(path).empty();
 }
 
 } // namespace oa::formats

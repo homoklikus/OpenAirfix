@@ -553,9 +553,17 @@ class Parser {
     return l;
   }
   ExprP parse_rel() {
+    auto l = parse_shift();
+    std::string op;
+    while (is_op({"<=", ">=", "<", ">"}, op)) { next(); l = binary(op, std::move(l), parse_shift()); }
+    return l;
+  }
+  // '<<' joins strings, as in the original ("$unique" << n). Below + and -, above the comparisons,
+  // which is C++ precedence. The lexer already has the token.
+  ExprP parse_shift() {
     auto l = parse_add();
     std::string op;
-    while (is_op({"<=", ">=", "<", ">"}, op)) { next(); l = binary(op, std::move(l), parse_add()); }
+    while (is_op({"<<"}, op)) { next(); l = binary(op, std::move(l), parse_add()); }
     return l;
   }
   ExprP parse_add() {
@@ -845,6 +853,12 @@ class CodeGen {
     }
     Type lt = type_of(l), rt = type_of(r);
     auto num = [](Type t) { return t == Type::Int || t == Type::Float; };
+    if (op == "<<") {   // string join; a number or coord3d becomes text (I2S / F2S / V2S)
+      convert(gen_expr(l), Type::Str, e.file, e.line, "<<");
+      convert(gen_expr(r), Type::Str, e.file, e.line, "<<");
+      emit(OP_ADD_S);
+      return Type::Str;
+    }
     if (op == "&" || op == "|") {
       convert(gen_expr(l), Type::Int, e.file, e.line, op.c_str());
       convert(gen_expr(r), Type::Int, e.file, e.line, op.c_str());
