@@ -1871,6 +1871,8 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 		var ac := OaAircraft.new()
 		_apply_aircraft_type(ac, type)
 		ac.add_child(model)
+		if OaDisplay.smooth():
+			ac.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON   # (display.gd)
 		root = ac
 	else:
 		root = Node3D.new()
@@ -1890,6 +1892,7 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 		# dostawał tylko gracz (i pojedynek), a samoloty AI z CreateActor startowały tyłem.
 		basis = basis * Basis(Vector3.UP, PI)
 	root.global_transform = Transform3D(basis, OaMission.game_position(pos))
+	root.reset_physics_interpolation()   # placed, not flown there
 	var uid := _new_actor(name, type, root, kind)
 	var a: Dictionary = actors[uid]
 	a["room"] = room
@@ -1985,6 +1988,8 @@ func _apply_aircraft_type(ac: OaAircraft, type: String) -> void:
 	ac.mass = t.get("mass_70", 100.0)
 	ac.type_scale = t.get("scale_e0", 1.0)
 	ac.tick_rate = 1000.0 / 12.0  # stały krok 12 ms (AfVehicle, docs/FLIGHT_MODEL.md)
+	if OaDisplay.smooth():
+		ac.tick_rate = float(Engine.physics_ticks_per_second)   # one step per physics frame (display.gd)
 	# paliwo: stan = maksimum = pole typu +0x6c (AfVehicle 0x1001aad7) [kod]
 	ac.fuel_max = float(t.get("fuel_6c", 100.0))
 	ac.fuel = ac.fuel_max
@@ -5000,7 +5005,9 @@ func _update_camera(delta: float) -> void:
 	if _orbit_active:
 		return   # Etap 256: kamera pauzy (NfMission::RefreshCameraFx) — _pause_tick
 	var n: Node3D = actors[player_uid]["node"]
-	var b := n.global_transform.basis.orthonormalized()
+	# the camera follows the plane where it is drawn (display.gd: smooth flight)
+	var nt: Transform3D = n.get_global_transform_interpolated() if OaDisplay.smooth() else n.global_transform
+	var b := nt.basis.orthonormalized()
 	var rear := Controls.held("+camera_rear") or OS.get_environment("OA_CAM_REAR") == "1"   # test Etapu 222
 	if rear != _cam_rear_held:   # zbocze klawisza → „camera_rear 1/0” (patrz _camera_cmd) [kod]
 		_cam_rear_held = rear
@@ -5017,35 +5024,40 @@ func _update_camera(delta: float) -> void:
 	#   potem PhLine od pojazdu (+0x1a4) do kamery (statyczne i dynamiczne BSP, portale): przy trafieniu kamera =
 	#   pojazd + (kamera − pojazd)·t (0x1001cea2…0x1001cf99); obrót kamery z kierunku na pojazd (CcAxisRot::FromDirection,
 	#   0x1001d016) — bez przechyłu.
-	var pos := n.global_position
+	var pos := nt.origin
 	# przód samolotu w porcie = +b.z (oś z gry po odbiciu); znak x — Etap 234 [rachunek z odbicia osi z portu]: węzeł ma obrót
 	# o π (Etap 156), B = (M·R·M)·Ry(π) → B·x̂ = −prawo gry, więc +x gry = −b.x; przesunięcia x w grze są zerowe
 	var o := b.z * cam_off.z - b.x * cam_off.x + Vector3(0, cam_off.y, 0)
 	var l2 := o.length_squared()
 	if not _cam_init or time <= 0.2:
 		_cam_pos = pos + o
+		_cam_prev = _cam_pos
 		_cam_init = true
 		_cam_acc = 0.0
 	else:
 		_cam_acc += delta
 		while _cam_acc >= 0.012:
 			_cam_acc -= 0.012
+			_cam_prev = _cam_pos
 			var w := pos + o - _cam_pos
 			var w2 := w.length_squared()
 			if w2 < l2:
 				w *= (sqrt(w2) + 0.001) * 0.99
 			_cam_pos += w * cam_gain
-	var cam := _cam_pos
+	# the 12 ms steps ran 0, 1 or 2 times a frame; the frame shows the point between the last two
+	var cam := _cam_prev.lerp(_cam_pos, _cam_acc / 0.012) if OaDisplay.smooth() else _cam_pos
 	if OaAircraft.world_room_count() > 0 and n is OaAircraft:
 		var h: Dictionary = OaAircraft.trace_line_flags(pos, cam, (n as OaAircraft).get_room(), n, true, true, true, false)
 		if bool(h.get("hit", false)):
 			cam = pos + (cam - pos) * float(h["t"])
 			_cam_pos = cam   # wynik zapisany jako położenie kamery (0x1001cf7d)
+			_cam_prev = cam
 	camera.global_position = cam
 	if not cam.is_equal_approx(pos):
 		camera.look_at(pos, Vector3.UP)
 
 var _cam_pos := Vector3()
+var _cam_prev := Vector3()   # the step before _cam_pos (smooth flight)
 var _cam_acc := 0.0
 var _cam_init := false
 
@@ -5745,8 +5757,9 @@ class HudDraw extends Control:
 				sights[kind] = {"aim": Vector3(0, 0, 1), "w": 0.0, "h": 0.0, "first": true, "acc": 0.0,
 					"target": 0, "dist": 0.0}
 			var st: Dictionary = sights[kind]
-			var b := ac.global_transform.basis.orthonormalized()
-			var pos := ac.global_position
+			var axf: Transform3D = ac.get_global_transform_interpolated()   # where the plane is drawn
+			var b := axf.basis.orthonormalized()
+			var pos := axf.origin
 			st["acc"] = float(st["acc"]) + dt
 			while float(st["acc"]) >= 1.0 / 24.0:
 				st["acc"] = float(st["acc"]) - 1.0 / 24.0
