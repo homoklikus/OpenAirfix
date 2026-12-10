@@ -166,6 +166,9 @@ func _ready() -> void:
 		Engine.set_meta("oa_key_feeder", true)
 		get_tree().root.add_child.call_deferred(load("res://tests/key_feeder.gd").new())
 	_parse_args()
+	# mission.tscn started directly never went through the frontend, which is where apply() ran.
+	if not OaDisplay.applied:
+		OaDisplay.apply(get_tree())
 	Controls.load_all(game_dir)
 	OaUi.setup(game_dir, language)
 	OaEffects.load_detail(game_dir)
