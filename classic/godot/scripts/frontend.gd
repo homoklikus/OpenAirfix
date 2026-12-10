@@ -1288,6 +1288,11 @@ func _df_discover() -> void:
 			return
 	df_disc.enum_servers(OaNetUdp.PORT)                 # rozgłoszenie 255.255.255.255 (EnumServers 0x10056300) [kod]
 	df_disc.enum_servers(OaNetUdp.PORT, "127.0.0.1")    # ten sam komputer (rozgłoszenie nie zawsze wraca do nadawcy)
+	# The original refresh (0x40c760) also asks every address_* in user.ini, so a server behind a router is listed.
+	for k in Controls.vars:
+		var addr := String(Controls.vars[k])
+		if String(k).begins_with("address_") and addr != "":
+			df_disc.enum_servers(OaNetUdp.PORT, addr)
 
 func _df_net_poll(d: float) -> void:
 	if df_disc == null:
