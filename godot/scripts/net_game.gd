@@ -1690,6 +1690,14 @@ func is_remote_bullet(owner_uid: int) -> bool:
 # Etap 200 — zniszczenie samolotu: zdarzenia jak AfVehicle (0x100208ad…0x10020da5) [kod]: 0x1c {±1} i 0x1e do gracza
 # sprawcy (gdy jest i to nie ofiara; samobójstwo — 0x1c {−1}), 0x23 do gracza ofiary, 0x93 {uid samolotu} i komunikat 0x8
 # do 0xfe. Maszyna, która wykryła zniszczenie, stosuje je u siebie i wysyła (klient → serwer → pozostali).
+# A network player shot down a server bot: the killer's half of announce_death. Bots have no network id.
+func announce_frag(kpid: int) -> void:
+	for ev in [OaNetEvent.make(SCORE_ADD, kpid << 24, OaNetEvent.u32(1), true, 0), OaNetEvent.make(FRAG, kpid << 24, PackedByteArray(), true, 0)]:
+		var e := OaNetEvent.parse(ev)
+		if int(e["code"]) == FRAG:
+			_apply_death_event(FRAG, e)
+		send(ev, true, 0, true)
+
 func announce_death(vpid: int, kpid: int, uid: int, msg: String, skip_conn := 0) -> void:
 	var evs := []
 	if kpid and kpid != vpid:

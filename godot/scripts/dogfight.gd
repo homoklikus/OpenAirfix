@@ -144,6 +144,9 @@ func on_settings_closed(ptype: String) -> void:
 func _t(id: int, fb: String) -> String:
 	return String(game.texts.get(str(id), fb))
 
+func _pl() -> bool:
+	return game.language == "Polski"
+
 # drużyna przy dołączeniu (0x10001b7d…0x10001d9b) [kod]
 func team_for(p: Dictionary, idx: int) -> int:
 	if teamplay:
@@ -309,6 +312,8 @@ func on_kill(uid: int, killer: int) -> void:
 				_net_death(0, ki0, uid)
 			else:
 				_net_death_local(0, ki0, uid)
+		elif net.is_server:
+			_net_bot_death(uid, killer)   # a server bot has no network player, so the branch above never counted it
 		return
 	var vi: int = game.actors[uid].get("df_player", -1)
 	var ki: int = game.actors[killer].get("df_player", -1) if killer and game.actors.has(killer) else -1
@@ -530,7 +535,7 @@ func step(delta: float) -> void:
 		lbl_prompt.text = (_t(171, "Press fire to spawn.") + "\n" + _t(172, "Press secondary fire to change model.")) if ready else ""
 		if is_out(me):   # Etap 284: odpadł — bez pojawienia
 			ready = false
-			lbl_prompt.text = "Odpadłeś — brak żyć."
+			lbl_prompt.text = "Odpadłeś — brak żyć." if _pl() else "Out of lives. You fly again next round."
 		if ready and fire2 and not _fire2_prev and settings:
 			state = 0                 # 0xba → +0x560 = 0: okno od nowa [kod]
 			settings.open()
@@ -844,6 +849,26 @@ func _net_death(vi: int, ki: int, uid: int) -> void:
 	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
 	_check_fraglimit()
 
+# A bot on a network server is the server's own plane and has no network player. on_kill used to return for
+# every plane but the host's, so a bot that died never came back, a player who shot one got no frag, and
+# Last One Flying never saw it go. The server counts the death and respawns it; a network player who shot
+# it gets SCORE_ADD + FRAG, the same events as for a shot-down player.
+func _net_bot_death(uid: int, killer: int) -> void:
+	var vi: int = game.actors[uid].get("df_player", -1)
+	if vi < 0 or not players[vi]["bot"]:
+		return
+	var ki: int = game.actors[killer].get("df_player", -1) if killer and game.actors.has(killer) else -1
+	players[vi]["deaths"] += 1
+	players[vi]["dead_t"] = game.time
+	if ki >= 0 and ki != vi:
+		if players[ki]["bot"] or int(players[ki]["net"]) <= 0:
+			players[ki]["frags"] += 1
+		else:
+			net.announce_frag(int(players[ki]["net"]))
+	_kill_message(uid, vi, ki)
+	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
+	_check_fraglimit()
+
 # serwer: zniszczenie kukły gracza sieciowego — po 0x33 {1} od właściciela albo po obrażeniach przy zdrowiu ≤ 0
 # (AfVehicle 0x1001e5e5 / 0x1001ededf → Destroy 0x10020840) [kod]; sprawca = ostatnie obrażenia (+0x47c); zdarzenia
 # wyniku do wszystkich poza połączeniem ofiary [pomiar Etapu 202: ofiara nie dostała 0x23 od serwera oryginału]
@@ -859,6 +884,8 @@ func net_server_death(uid: int) -> void:
 	var ki: int = int(game.actors[kb].get("df_player", -1)) if kb and game.actors.has(kb) else -1
 	var msg := _kill_message(uid, vi, ki) if ki >= 0 else ""
 	net.announce_death(int(players[vi]["net"]), int(players[ki]["net"]) if ki >= 0 else 0, uid, msg, int(players[vi]["net"]))
+	if ki >= 0 and ki != vi and players[ki]["bot"]:
+		players[ki]["frags"] += 1   # a server bot has no network id, so its frag stays on the server
 	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
 	_check_fraglimit()
 
@@ -917,7 +944,7 @@ func net_message(text: String) -> void:
 	if net and not net.is_server and (text == _t(153, "Fraglimit hit.") or text == _t(152, "Timelimit hit.")):
 		_end(153 if text == _t(153, "Fraglimit hit.") else 152, text)
 		return
-	if net and not net.is_server and text.begins_with("Ostatni w powietrzu:"):   # Etap 284
+	if net and not net.is_server and (text.begins_with("Ostatni w powietrzu:") or text.begins_with("Last one flying:")):   # Etap 284
 		_end(-1, text)
 		return
 	if text != "":
@@ -950,20 +977,24 @@ func _check_lives() -> void:
 		return
 	var left: Array = []
 	var n := 0
-	for p in players:
-		if true:
+	# A dedicated server never takes off, so its own seat would always still be "left". Only the pilots count.
+	var sits_out: bool = net != null and net.is_server and DisplayServer.get_name() == "headless" \
+		and game.autopilot != "dogfight" and not OS.has_environment("OA_DF_SPAWN_IDLE")
+	for i in players.size():
+		var p: Dictionary = players[i]
+		if not (sits_out and i == 0):
 			n += 1
 			if not is_out(p):
 				left.append(p)
 			elif not p.get("out_msg", false):
 				p["out_msg"] = true
-				var t := "%s odpada." % p["name"]
+				var t := ("%s odpada." if _pl() else "%s is out of lives.") % p["name"]
 				game._push_msg(t, 4.0)
 				game._log("pojedynek: " + t)
 				if net and net.is_server:
 					net.send(OaNetEvent.string_event(0x08, 0xfe000000, t), true, 0, true)
 	if n >= 2 and left.size() <= 1:
-		_end(-1, "Ostatni w powietrzu: %s." % (left[0]["name"] if left.size() == 1 else "nikt"))
+		_end(-1, ("Ostatni w powietrzu: %s." if _pl() else "Last one flying: %s.") % (left[0]["name"] if left.size() == 1 else ("nikt" if _pl() else "nobody")))
 
 func _net_visual_kill(vi: int, ki: int) -> void:
 	var uid := int(players[vi].get("uid", 0))
@@ -1101,6 +1132,8 @@ func _round_restart_server() -> void:
 		p["frags"] = 0
 		p["deaths"] = 0
 		p.erase("out_msg")   # Etap 284: nowa runda — życia od nowa
+		if p["bot"]:
+			p["dead_t"] = game.time   # the bots fly again; the network players respawn themselves
 	net.send(OaNetEvent.make(net.ROUND_START, 0xfe000000), true, 0, true)
 	over = false
 	game.result = ""

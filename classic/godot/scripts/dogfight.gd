@@ -297,6 +297,8 @@ func on_kill(uid: int, killer: int) -> void:
 				_net_death(0, ki0, uid)
 			else:
 				_net_death_local(0, ki0, uid)
+		elif net.is_server:
+			_net_bot_death(uid, killer)   # a server bot has no network player, so the branch above never counted it
 		return
 	var vi: int = game.actors[uid].get("df_player", -1)
 	var ki: int = game.actors[killer].get("df_player", -1) if killer and game.actors.has(killer) else -1
@@ -826,6 +828,24 @@ func _net_death(vi: int, ki: int, uid: int) -> void:
 	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
 	_check_fraglimit()
 
+# A bot on a network server is the server's own plane and has no network player. on_kill used to return for
+# every plane but the host's, so a bot that died never came back and a player who shot one got no frag.
+func _net_bot_death(uid: int, killer: int) -> void:
+	var vi: int = game.actors[uid].get("df_player", -1)
+	if vi < 0 or not players[vi]["bot"]:
+		return
+	var ki: int = game.actors[killer].get("df_player", -1) if killer and game.actors.has(killer) else -1
+	players[vi]["deaths"] += 1
+	players[vi]["dead_t"] = game.time
+	if ki >= 0 and ki != vi:
+		if players[ki]["bot"] or int(players[ki]["net"]) <= 0:
+			players[ki]["frags"] += 1
+		else:
+			net.announce_frag(int(players[ki]["net"]))
+	_kill_message(uid, vi, ki)
+	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
+	_check_fraglimit()
+
 # serwer: zniszczenie kukły gracza sieciowego — po 0x33 {1} od właściciela albo po obrażeniach przy zdrowiu ≤ 0
 # (AfVehicle 0x1001e5e5 / 0x1001ededf → Destroy 0x10020840) [kod]; sprawca = ostatnie obrażenia (+0x47c); zdarzenia
 # wyniku do wszystkich poza połączeniem ofiary [pomiar Etapu 202: ofiara nie dostała 0x23 od serwera oryginału]
@@ -841,6 +861,8 @@ func net_server_death(uid: int) -> void:
 	var ki: int = int(game.actors[kb].get("df_player", -1)) if kb and game.actors.has(kb) else -1
 	var msg := _kill_message(uid, vi, ki) if ki >= 0 else ""
 	net.announce_death(int(players[vi]["net"]), int(players[ki]["net"]) if ki >= 0 else 0, uid, msg, int(players[vi]["net"]))
+	if ki >= 0 and ki != vi and players[ki]["bot"]:
+		players[ki]["frags"] += 1   # a server bot has no network id, so its frag stays on the server
 	game._log("pojedynek (sieć): zniszczony %s, sprawca %s; wynik %s" % [players[vi]["name"], players[ki]["name"] if ki >= 0 else "—", _score_line()])
 	_check_fraglimit()
 
@@ -1046,6 +1068,8 @@ func _round_restart_server() -> void:
 		_hide_actor(int(p.get("uid", 0)))
 		p["frags"] = 0
 		p["deaths"] = 0
+		if p["bot"]:
+			p["dead_t"] = game.time   # the bots fly again; the network players respawn themselves
 	net.send(OaNetEvent.make(net.ROUND_START, 0xfe000000), true, 0, true)
 	over = false
 	game.result = ""
