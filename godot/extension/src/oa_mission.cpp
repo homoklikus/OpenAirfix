@@ -8,6 +8,7 @@
 #include <openairfix/formats/ccf_scene.hpp>
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <godot_cpp/core/class_db.hpp>
@@ -430,8 +431,10 @@ bool OaMission::load_script(const String& path, const PackedStringArray& include
             if (data) return std::string(data->begin(), data->end());
             // Etap 79: poziomy zapisane w edytorze domu leżą poza archiwum (user://Save/Levels) — katalog
             // podany bezwzględnie w include_dirs czytany z dysku (silnik: pliki User\ też są na dysku) [projekt własny]
-            if (!p.empty() && p[0] == '/') {
-                std::ifstream f(p, std::ios::binary);
+            // A Windows path (C:/Users/...) as well as a Unix one, read as UTF-8 so a non-ASCII user name works.
+            const std::filesystem::path fp(std::u8string(p.begin(), p.end()));
+            if (!p.empty() && fp.is_absolute()) {
+                std::ifstream f(fp, std::ios::binary);
                 if (f) return std::string(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
             }
             return std::nullopt;
