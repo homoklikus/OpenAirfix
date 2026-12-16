@@ -277,7 +277,7 @@ std::string detect_wine() {
 std::string detect_godot() {
     if (!g_cfg.godot.empty()) return which(g_cfg.godot);
     for (const char* n : {"godot", "godot4"}) if (auto w = which(n); !w.empty()) return w;
-    for (const char* p : {"/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.7.2-stable_linux.x86_64"})
+    for (const char* p : {"/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.8-stable_linux.x86_64"})
         if (fs::exists(p)) return p;
     return "";
 }

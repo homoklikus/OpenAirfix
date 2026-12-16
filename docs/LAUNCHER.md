@@ -103,7 +103,7 @@ godot --path <projekt>/godot [--fullscreen | --resolution WxH] res://scenes/miss
 
 ## Wersja przenośna AppImage (Etap 262)
 
-- `Linux/zbuduj.sh` buduje `Linux/OpenAirfix-x86_64.AppImage` (≈ 80 MB): launcher, konwertery, Godot 4.7.2, szablon
+- `Linux/zbuduj.sh` buduje `Linux/OpenAirfix-x86_64.AppImage` (≈ 80 MB): launcher, konwertery, Godot 4.8, szablon
   projektu (skrypty, sceny, shadery, GDExtension) — bez zasobów gry. Opis i katalogi danych: `Linux/README.md`.
 - AppRun: dane w `OpenAirfix-dane/` obok pliku AppImage (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`; Godot
   `user://` → `dane/godot/app_userdata/OpenAirfix`), projekt roboczy `projekt/` uzupełniany kodem z obrazu przy nowej

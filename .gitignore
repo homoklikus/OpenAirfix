@@ -19,6 +19,7 @@ godot/override.cfg
 Linux/.budowa/
 Linux/*.AppImage
 Linux/OpenAirfix-dane/
+**/OpenAirfix-dane/
 
 # Etap 297 (publikacja na GitHubie): dodatkowe wykluczenia
 _to_delete/

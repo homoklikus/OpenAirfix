@@ -3,6 +3,16 @@
  "wersja": 1,
  "wpisy": [
   {
+   "data": "16.12.2026",
+   "etap": 308,
+   "tytul": "Godot 4.8",
+   "tytul_en": "Godot 4.8",
+   "opis": "Gra działa na nowym Godocie 4.8 — misje, menu i testy bez zmian względem 4.7.2.",
+   "opis_en": "The game now runs on Godot 4.8 — missions, menus and tests unchanged from 4.7.2.",
+   "obraz": "menu",
+   "nowe": true
+  },
+  {
    "data": "03.12.2026",
    "etap": 307,
    "tytul": "Nowa odprawa",

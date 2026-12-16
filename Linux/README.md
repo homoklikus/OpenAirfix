@@ -3,7 +3,7 @@
 Plik `OpenAirfix-x86_64.AppImage` zawiera:
 - launcher;
 - narzędzia konwersji (`ccf2gltf`, `gti2png`, `level2godot`, `text2json`, `dialogue2json`);
-- silnik Godot 4.7.2;
+- silnik Godot 4.8;
 - kod portu (skrypty, sceny, shadery, GDExtension).
 
 Obraz **nie zawiera plików gry**. Potrzebna jest własna instalacja Airfix Dogfighter. Zasoby tworzy launcher z tej instalacji: Ustawienia → katalog gry, potem Narzędzia → **Konwertuj**.
@@ -52,7 +52,7 @@ Linux/zbuduj.sh appdir appimage   # tylko nowy obraz (po zmianie skryptów)
 Skąd biorą się składniki:
 - **Narzędzia budowania** pobierane z oficjalnych wydań na GitHubie: CMake 3.31.6, Ninja 1.12.1, appimagetool, type2-runtime.
 - **SDL 3.4.20** budowany statycznie (tylko wideo).
-- **Godot** brany z `GODOT_BIN`. Domyślnie `../SpaceGame-Godot/Godot_v4.7.2-stable_linux.x86_64`.
+- **Godot** brany z `GODOT_BIN`. Domyślnie `../SpaceGame-Godot/Godot_v4.8-stable_linux.x86_64`.
 - **GDExtension** brane z `godot/bin` (budowa: `tools/sync_build.sh`).
 
 Gdzie trafiają pliki:

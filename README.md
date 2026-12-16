@@ -56,7 +56,7 @@ Wersja przenośna dla Linuksa (AppImage, dane obok pliku): `Linux/zbuduj.sh` →
 — opis w `Linux/README.md`.
 
 Przeglądarka: zbuduj GDExtension (`docs/CONVERSION_PLAN.md`, sekcja Budowanie) i otwórz `godot/`
-w Godot 4.7 (projekt: 4.7.2). Sceny `scenes/model_viewer.tscn` (samolot), `scenes/world_viewer.tscn` (dom) i `scenes/level_viewer.tscn` (misja z meblami, po uruchomieniu `level2godot`): przeciąganie myszą obraca kamerę, kółko przybliża.
+w Godot 4.8 (od Etapu 308; wcześniej 4.7.2). Sceny `scenes/model_viewer.tscn` (samolot), `scenes/world_viewer.tscn` (dom) i `scenes/level_viewer.tscn` (misja z meblami, po uruchomieniu `level2godot`): przeciąganie myszą obraca kamerę, kółko przybliża.
 
 ## Stan
 

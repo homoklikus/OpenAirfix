@@ -270,7 +270,7 @@ std::string detect_godot(const Settings& s) {
     }
     if (const char* g = std::getenv("OA_GODOT"); g && *g) return which(g);   // wersja przenośna (AppImage)
     for (const char* n : {"godot", "godot4"}) if (auto w = which(n); !w.empty()) return w;
-    const char* known = "/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.7.2-stable_linux.x86_64";
+    const char* known = "/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.8-stable_linux.x86_64";
     return access(known, X_OK) == 0 ? known : "";
 }
 

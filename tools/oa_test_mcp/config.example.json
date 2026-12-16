@@ -12,7 +12,7 @@
   "width": 1024,
   "height": 768,
   "language": "",
-  "godot": "/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.7.2-stable_linux.x86_64",
+  "godot": "/media/precell/Inne/Projekty AI/SpaceGame-Godot/Godot_v4.8-stable_linux.x86_64",
   "capture": ["import", "spectacle"],
   "window_names": ["OpenAirfix - Wine desktop", "OpenAirfix", "Dogfighter", "Airfix"],
   "max_image_width": 1280

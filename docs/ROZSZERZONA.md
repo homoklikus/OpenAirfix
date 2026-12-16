@@ -693,3 +693,18 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Powrót z misji kampanii trafiał już wcześniej do ekranu „Kampania” (Etap 300) — bez zmian.
 - Test: `OA_MENU_STATE=kamp:full`, `kamp:axis:full`, `kamp:full:p2` (wybrany odnośnik „farby”), zrzuty `work/pomiary/etap307/`.
 - Stara książka odprawy zostaje tylko w Classic i przy `OA_OLD_MENU`.
+
+## Etap 308 — przejście na Godot 4.8 (2026-12-16)
+- Silnik: Godot 4.8 stable (6b1d9928d, wydany 10.12.2026), plik `Godot_v4.8-stable_linux.x86_64` z oficjalnego wydania
+  na GitHubie (godotengine/godot, tag 4.8-stable), suma SHA-512 zgodna z `SHA512-SUMS.txt` wydania. 4.7.2 zostaje obok.
+- Zmienione ścieżki: `Linux/zbuduj.sh` (GODOT_BIN), `Linux/README.md`, `apps/launcher/launcher_core.cpp` (znana ścieżka),
+  `tools/oa_test_mcp/main.cpp` i `config.example.json`, `work/test_mcp/config.json`; kopie w `tools/e308pre/`.
+- GDExtension bez przebudowy: zbudowany na API 4.5 (`compatibility_minimum = "4.5"`), wczytywany przez 4.8.
+  `project.godot` obu gier bez zmian (import 4.8 niczego w nich nie przepisał).
+- Testy 4.8 (Rozszerzony): import bez błędów (też Classic); 11 zrzutów menu E10 vs 4.7.2 — śr. różnica ≤ 0.03/255
+  (antyaliasing pisma), logi identyczne; opcje 18/18, piloci 24/24, dron 11/11, śmigłowce 22/22, odrzutowce 8/8
+  (błąd „material is null” w teście odrzutowca jest też w 4.7.2 — atrapa renderera w trybie headless); regresja
+  AlliedMission1 / AxisMission2 / AxisMission5 / AlliedMission3 = 44.82 / 96.55 / 106.68 / 467.03 (jak baza);
+  pojedynek Basen 4 boty 90 s, ziarno 3 — log identyczny z 4.7.2 (poza czasem wczytywania); Classic AlliedMission1 44.82.
+- Na PC (RTX 5090, prawdziwe okno): AlliedMission1 i pojedynek Basen bez błędów, zrzuty `work/pomiary/etap308/pc48_*.png`.
+- AppImage przebudowany z 4.8; test z obrazu: kopia projektu do katalogu danych, AlliedMission1 sukces 44.82.
