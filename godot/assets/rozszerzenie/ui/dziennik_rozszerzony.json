@@ -4,6 +4,16 @@
  "wpisy": [
   {
    "data": "16.12.2026",
+   "etap": 309,
+   "tytul": "Wybór maszyny w pojedynku",
+   "tytul_en": "Aircraft choice in dogfights",
+   "opis": "Nowe okno wyboru maszyny i kamuflażu — także po zestrzeleniu.",
+   "opis_en": "New aircraft and camouflage picker — also after being shot down.",
+   "obraz": "kryty_basen",
+   "nowe": true
+  },
+  {
+   "data": "16.12.2026",
    "etap": 308,
    "tytul": "Godot 4.8",
    "tytul_en": "Godot 4.8",

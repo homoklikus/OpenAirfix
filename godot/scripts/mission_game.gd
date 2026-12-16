@@ -5246,6 +5246,8 @@ func _mouse_capture_wanted() -> bool:
 		return false
 	if (info_win != null and info_win.visible) or (OaConsole.instance != null and OaConsole.instance.active):
 		return false
+	if dogfight != null and dogfight.get("settings") != null and (dogfight.settings as Control).visible:
+		return false   # Etap 309: okno wyboru maszyny pojedynku — kursor widoczny
 	return DisplayServer.get_name() != "headless"
 
 func _update_mouse_capture() -> void:

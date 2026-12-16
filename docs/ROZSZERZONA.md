@@ -708,3 +708,17 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   pojedynek Basen 4 boty 90 s, ziarno 3 — log identyczny z 4.7.2 (poza czasem wczytywania); Classic AlliedMission1 44.82.
 - Na PC (RTX 5090, prawdziwe okno): AlliedMission1 i pojedynek Basen bez błędów, zrzuty `work/pomiary/etap308/pc48_*.png`.
 - AppImage przebudowany z 4.8; test z obrazu: kopia projektu do katalogu danych, AlliedMission1 sukces 44.82.
+
+## Etap 309 — wybór maszyny w pojedynku w stylu E10 (2026-12-16)
+- Okno „Ustawienia gracza” z oryginału (gui_player_settings.gd) w Rozszerzonym zastąpione oknem `OaPlaneSelectExt`
+  (`scripts/plane_select_ext.gd`, dziedziczy po Hangarze): lista maszyn dozwolonych w pojedynku, obracany podgląd 3D
+  z naklejkami z Warsztatu, paski osiągów, kamuflaże, „Leć!” i „Wyjście do menu”; ↑↓ maszyna, ←→ kamuflaż, Enter — leć.
+  Ten sam interfejs dla `dogfight.gd` (setup / open / loading / play / exit_to_menu).
+- Okno pokazuje się przy starcie pojedynku bez wcześniejszego wyboru (np. uruchomienie z argumentów) oraz po
+  zestrzeleniu, gdy gracz naciśnie broń dodatkową („zmień model”). Wcześniej przy starcie z nowego menu
+  (`--no-player-settings`) zmiana maszyny po zestrzeleniu nie działała (okna nie było) — teraz działa.
+- Kursor przy otwartym oknie zawsze widoczny (mission_game._mouse_capture_wanted).
+- Stare okno: Classic oraz `OA_OLD_MENU`.
+- Testy: `tests/plane_select_e10_test.gd` 9/9; pojedynek Basen bez flagi — log identyczny jak przed zmianą; z
+  `--no-player-settings` okno od razu zamknięte (stan 2); regresja misji bez zmian; zrzut z PC
+  `work/pomiary/etap309/pse_basen.png`. Test OA_PSE_SHOT=plik.png — zrzut okna po 2 s.

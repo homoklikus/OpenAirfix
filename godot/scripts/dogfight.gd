@@ -118,16 +118,28 @@ func setup(g: Node3D, lvl: String, bots: int, frag_lim: int, time_lim: float, te
 		_status_test.call_deferred()
 	if g.autopilot == "dogfight" or OS.has_environment("OA_DF_SPAWN_IDLE"):   # OA_DF_SPAWN_IDLE: pojawienie bez lotu (test R13, Etap 210)
 		state = 2                 # test bez okna (autopilot) [projekt własny]
-	elif g.df_skip_settings:
-		# Etap 299 (E10): maszyna wybrana przed startem na ekranie „Pojedynek” — od razu jak po „Graj!” [rozszerzenie]
-		on_settings_closed.call_deferred(String(players[0]["type"]))
+	elif OS.has_environment("OA_OLD_MENU"):   # stare okno z oryginału (porównania)
+		if g.df_skip_settings:
+			on_settings_closed.call_deferred(String(players[0]["type"]))
+		else:
+			settings = Settings.new()
+			g.hud.add_child(settings)
+			settings.setup(self, player_list)
 	else:
-		settings = Settings.new()
+		# Etap 309 (E10): wybór maszyny w nowym stylu (plane_select_ext.gd) — także po zestrzeleniu („broń dodatkowa —
+		# zmień model”); przy starcie z nowego menu maszyna jest już wybrana, więc okno od razu znika [rozszerzenie]
+		settings = OaPlaneSelectExt.new()
 		g.hud.add_child(settings)
 		settings.setup(self, player_list)
+		if g.df_skip_settings:
+			settings.visible = false
+			settings.loading = true   # stan 0 do odroczonego zamknięcia — bez ponownego otwarcia okna w _process
+			on_settings_closed.call_deferred(String(players[0]["type"]))
 
 # Graj! — okno zamknięte: playertype do serwera, stan 2 (0x10001a36…0x10001b27) [kod]
 func on_settings_closed(ptype: String) -> void:
+	if settings is OaPlaneSelectExt:
+		settings.loading = false
 	var i := player_list.find(ptype)
 	if i >= 0:
 		model_i = i
