@@ -21,6 +21,7 @@ var _zones: Array = []
 var _hz := -1
 var _msg := ""
 var _msg_t := 0.0
+var back_label := ""          # Etap 310: napis przycisku powrotu (w grze — „Wróć”)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -237,7 +238,7 @@ func _draw() -> void:
 	_vgrad(_rect_pts(br), Color("6a7650") if _hot("back") else Color("2b3122"), Color("2b3122"))
 	draw_rect(br, Color("e3c97e") if _hot("back") else Color("6f7852"), false, maxf(1.0, 2 * _s))
 	_draw_icon("back", br.position + Vector2(36, 26) * _s, fs(22), Color("ece0bb"), false, 2.6)
-	_text(f_osw, br.position + Vector2(62, 34) * _s, L("Menu główne", "Main menu"), fs(22), Color("ece0bb"))
+	_text(f_osw, br.position + Vector2(62, 34) * _s, back_label if back_label != "" else L("Menu główne", "Main menu"), fs(22), Color("ece0bb"))
 	_draw_icon("gear", P(326, 52), fs(58), Color("ece0bb"), false, 1.5)
 	_italic(f_osw_b, P(372, 66), L("Ustawienia", "Settings"), fs(52), Color("f3e6bd"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs(4), Color("1b1f12"))
 	_text(f_bar, P(680, 64), L("Zmiany zapisują się od razu", "Changes are saved immediately"), fs(18), Color("d2c8a6"))
@@ -323,7 +324,7 @@ func _draw() -> void:
 	_metal(kr0, Color("1f2416"), 0)
 	draw_line(Vector2(0, kr0.position.y), Vector2(size.x, kr0.position.y), Color("1f2416"), maxf(1.0, 3 * _s))
 	var x := 40.0
-	for k in [["Tab", L("zakładka", "tab")], ["← →", L("zmiana wartości", "change value")], ["Esc", L("powrót do menu", "back to menu")]]:
+	for k in [["Tab", L("zakładka", "tab")], ["← →", L("zmiana wartości", "change value")], ["Esc", (L("powrót do gry", "back to game") if back_label != "" else L("powrót do menu", "back to menu"))]]:
 		var kw := f_bar_b.get_string_size(k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs(15)).x / _s + 18
 		var kr := R(x, 1028, kw, 30)
 		draw_rect(kr, Color("2b3122"))

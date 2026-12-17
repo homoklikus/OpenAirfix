@@ -37,3 +37,6 @@ __pycache__/
 *.pyc
 # pliki tymczasowe testów
 godot/tests/_e29*
+
+# materiały referencyjne użytkownika (licencje nieustalone) — tylko lokalnie (Etap 310)
+Referencje/

@@ -737,6 +737,8 @@ static func build_house(world: String) -> Node3D:
 				nm.set_surface_override_material(s, m.get_surface_override_material(s))
 			nm.name = "p%d_%s" % [pi, m.name]
 			nm.transform = wx
+			if is_ext_world(String(part["world"])):
+				_ext_water_fx(nm, low)
 			nm.set_meta("extras", e2)
 			root.add_child(nm, true)
 			# materiały korytarzy i zaślepek z pokoju części: ściana, podłoga, sufit (pierwsza siatka o tej nazwie)
@@ -771,6 +773,39 @@ static func build_house(world: String) -> Node3D:
 		root.add_child(_mesh_node(c["tris"], mats.get("%d:wall" % int(c["part"]), fallback), "zaslepka_%d" % k, room), true)
 		k += 1
 	return root
+
+# Etap 310 [rozszerzenie]: woda basenów Rozszerzonego — shader falującej, przejrzystej wody zamiast płaskiej tekstury
+# (wyglądała jak tafla lodu) i ruchome kaustyki (drugi przebieg) na kaflach niecki i brodzika pod lustrem wody.
+# Rozpoznanie po nazwach siatek z tools/modele/basen*.py: *water — woda, basin_* / kids_* — niecka (lustro −0.6 / −0.3).
+const WATER_SHADER := preload("res://shaders/ext_woda.gdshader")
+const CAUSTIC_SHADER := preload("res://shaders/ext_kaustyki.gdshader")
+static var _water_mat: ShaderMaterial = null
+
+static func _ext_water_fx(nm: MeshInstance3D, low: String) -> void:
+	if nm.mesh == null or OS.has_environment("OA_OLD_WATER"):
+		return
+	var base := low.get_slice(".", 0)
+	if base.ends_with("water"):
+		if _water_mat == null:
+			_water_mat = ShaderMaterial.new()
+			_water_mat.shader = WATER_SHADER
+		for s in nm.mesh.get_surface_count():
+			nm.set_surface_override_material(s, _water_mat)
+		nm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
+	if not (base.begins_with("basin_") or base.begins_with("kids_")):
+		return
+	var wy := -0.3 if base.begins_with("kids_") else -0.6
+	for s in nm.mesh.get_surface_count():
+		var src := nm.get_active_material(s)
+		if not (src is BaseMaterial3D):
+			continue
+		var md: BaseMaterial3D = src.duplicate()
+		var cm := ShaderMaterial.new()
+		cm.shader = CAUSTIC_SHADER
+		cm.set_shader_parameter("water_y", wy)
+		md.next_pass = cm
+		nm.set_surface_override_material(s, md)
 
 static func _rel_xf(n: Node3D, top: Node) -> Transform3D:
 	var t := n.transform

@@ -722,3 +722,18 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Testy: `tests/plane_select_e10_test.gd` 9/9; pojedynek Basen bez flagi — log identyczny jak przed zmianą; z
   `--no-player-settings` okno od razu zamknięte (stan 2); regresja misji bez zmian; zrzut z PC
   `work/pomiary/etap309/pse_basen.png`. Test OA_PSE_SHOT=plik.png — zrzut okna po 2 s.
+
+## Etap 310 — woda basenów i menu pauzy w stylu E10 (2026-12-17)
+- Woda basenów Rozszerzonego (kryty basen i basen tropikalny): zamiast płaskiej, półprzezroczystej tekstury `woda.png`
+  z jasną siatką refleksów (wyglądała jak tafla lodu) — shader `shaders/ext_woda.gdshader`: falowanie (kilka fal
+  kierunkowych), przejrzystość z góry (widać dno), lustro pod kątem (Fresnel) z odbiciem stropu i świetlików, błyski.
+  Na kaflach niecki i brodzika pod lustrem wody drugi przebieg `shaders/ext_kaustyki.gdshader` — ruchome kaustyki
+  (granice komórek Woronoja), słabnące z głębokością. Podpięcie: `OaCompositeWorld._ext_water_fx` po nazwach siatek
+  z `tools/modele/basen*.py` (`*water`, `basin_*`, `kids_*`). Kolizja i woda w grze (powierzchnia 15) bez zmian.
+  Stara woda: `OA_OLD_WATER=1`. Zrzuty z PC: `work/pomiary/etap309/woda_trop_b.png`, `woda_kryty.png`.
+- Menu pauzy (Esc) w Rozszerzonym: `OaPauseExt` (`scripts/pause_ext.gd`) zamiast okna „Airfix Dogfighter”
+  (mission_game.PauseWindow — Classic i `OA_OLD_MENU`): Wznów grę, Opcje, Restartuj misję (bez pojedynku), Wyjście
+  do menu głównego; ↑↓ / Enter / Esc (wznowienie), mysz, skróty R / Q. „Opcje” — ekran Ustawień Rozszerzonego nad grą
+  (bez języka, pilota i katalogu gry; przycisk „Wróć”). Test: `tests/pause_e10_test.gd` 8/8; `OA_PAUSE_SHOT=plik.png`
+  (`…:opcje`) — zrzut menu po 3 s. Zrzuty: `work/pomiary/etap309/pauza.png`, `pauza_opcje.png`.
+- Testy: opcje 18/18, piloci 24/24, wybór maszyny 9/9, regresja misji bez zmian, pojedynek Basen — przebieg jak wcześniej.

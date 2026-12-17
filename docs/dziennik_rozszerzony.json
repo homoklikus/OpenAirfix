@@ -3,6 +3,16 @@
  "wersja": 1,
  "wpisy": [
   {
+   "data": "17.12.2026",
+   "etap": 310,
+   "tytul": "Żywa woda i nowa pauza",
+   "tytul_en": "Living water and new pause",
+   "opis": "Falująca, przejrzysta woda z kaustykami w basenach i nowe menu pauzy.",
+   "opis_en": "Rippling, clear pool water with caustics and a new pause menu.",
+   "obraz": "basen_tropikalny",
+   "nowe": true
+  },
+  {
    "data": "16.12.2026",
    "etap": 309,
    "tytul": "Wybór maszyny w pojedynku",

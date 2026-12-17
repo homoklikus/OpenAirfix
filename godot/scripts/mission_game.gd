@@ -5708,7 +5708,8 @@ func _build_hud() -> void:
 	hud_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hud_draw)
 	hud.move_child(hud_draw, 0)
-	pause_win = PauseWindow.new()
+	# Etap 310 (E10): menu pauzy w nowym stylu (scripts/pause_ext.gd); stare okno — OA_OLD_MENU [rozszerzenie]
+	pause_win = PauseWindow.new() if OS.has_environment("OA_OLD_MENU") else OaPauseExt.new()
 	pause_win.game = self
 	pause_win.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_win.visible = false
