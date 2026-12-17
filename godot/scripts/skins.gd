@@ -109,7 +109,37 @@ static func apply_skin(model: Node, type: String, skin: String) -> String:
 			m2.albedo_texture = tex
 			m.set_surface_override_material(i, m2)
 			n += 1
+	if n == 0:
+		n = _apply_color_skin(model, base)
 	return s if n > 0 else ""
+
+# Etap 311 [rozszerzenie]: kamuflaż modelu bez tekstur (kolory wierzchołków, np. F-16 Astry) — plik kolory.json
+# w katalogu kamuflażu: {"nazwa materiału": [r, g, b]} — mnożnik koloru materiału (tak jak kolor wierzchołka × kolor).
+static func _apply_color_skin(model: Node, base: String) -> int:
+	var f := base.path_join("kolory.json")
+	if not FileAccess.file_exists(f):
+		return 0
+	var d = JSON.parse_string(FileAccess.get_file_as_string(f))
+	if not (d is Dictionary):
+		return 0
+	var n := 0
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var act := m.get_active_material(i)
+			if act is ShaderMaterial and act.has_meta("oa_src"):
+				act = act.get_meta("oa_src")
+			var mat := act as BaseMaterial3D
+			if mat == null or not (d as Dictionary).has(mat.resource_name):
+				continue
+			var c: Array = d[mat.resource_name]
+			var m2 := mat.duplicate() as BaseMaterial3D
+			m2.albedo_color = Color(float(c[0]), float(c[1]), float(c[2]), mat.albedo_color.a)
+			m.set_surface_override_material(i, m2)
+			n += 1
+	return n
 
 # Nazwy naklejek (bez .tga): user://Stickers (pokój malowania) i User\Save\Stickers gry (katalog gry albo
 # rozpakowane dane), bez powtórzeń, alfabetycznie [projekt własny: oryginał czyta jeden katalog gry].

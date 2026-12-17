@@ -737,3 +737,31 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   (bez języka, pilota i katalogu gry; przycisk „Wróć”). Test: `tests/pause_e10_test.gd` 8/8; `OA_PAUSE_SHOT=plik.png`
   (`…:opcje`) — zrzut menu po 3 s. Zrzuty: `work/pomiary/etap309/pauza.png`, `pauza_opcje.png`.
 - Testy: opcje 18/18, piloci 24/24, wybór maszyny 9/9, regresja misji bez zmian, pojedynek Basen — przebieg jak wcześniej.
+
+## Etap 311 — nowe modele Astry (Hoverfly, Kolibri, F-16), płomień dopalacza, podsumowanie misji E10 (2026-12-17)
+- Decyzja użytkownika: modele od Astry z `Referencje/` (Hoverfly_V2, Kolibri, F16C_4040) zastępują poprzednie. Katalog
+  `Referencje/` (pliki .blend, rendery, plansze) zostaje lokalnie (`.gitignore`); do gry trafiają tylko GLB.
+- Śmigłowce: GLB z `Referencje/*/OpenAirfix/` (skala i węzły gry od Astry) + `tools/modele/heli_astra.py` (bpy):
+  figurka „pilot” z poprzedniego modelu w fotelu (nowe miały pusty fotel; kontrakt węzłów jak w modelach gry) oraz
+  w Hoverfly zamiana stron punktów naklejek ogona (stickertail_1 rzutuje na lewą burtę, _2 na prawą — konwencja
+  projektora naklejek; bez tego naklejka ogona miała 0 trójkątów). Kamuflaże (`tools/modele/kamuflaze_v2.py`): wzór
+  kolorów poprzednich kamuflaży bez linii paneli × faktura nowych tekstur 512×512.
+- F-16C „Jastrząb 4040”: `tools/modele/f16_astra.py` (bpy) — obrót (nos +Z gry), skala do długości poprzedniego
+  AcF16 (0.04331 j./m), środek jak poprzedni kadłub, owiewka jako węzeł „canopyout”, węzły gry z poprzedniego modelu
+  (broń, smugi, special0, znacznik fotela „pilot”), naklejki rzutowane na nową powierzchnię. Model ma kolory
+  wierzchołków zamiast tekstur, więc kamuflaże F-16 to mnożnik koloru materiału (`kolory.json` w katalogu kamuflażu,
+  `OaSkins._apply_color_skin`): Aggressor (niebieskawy), Pustynny. Dawne Aggressor / PolishAF (tekstury starego UV)
+  w `tools/e311pre/AcF16_kamuflaze_wylaczone` — nowy model domyślnie ma polskie oznaczenia.
+- Rozgrywka bez zmian: bryła zderzeń pojazdu i promień trafień maszyn Rozszerzonej z poprzednich, prostych modeli
+  (`assets/rozszerzenie/modele/kolizja/<typ>.glb`, katalog z `.gdignore`, `OaExtAircraft.collision_proxy`); nowe modele
+  mają 60–140 tys. trójkątów. Pojedynek Basen 4 boty / 90 s / ziarno 3 — log identyczny jak przed podmianą.
+- Płomień i smuga z dyszy F-16 (`scripts/jet_flame.gd`, `shaders/ext_dysza.gdshader`; rejestr `"jet": true`): stożek
+  addytywny (rdzeń, pomarańcz, „diamenty”, migotanie) o długości i jasności z obrotów silnika (`get_rpm`), smuga dymu
+  z cząstek CPU przy mocy > 30 %; wyłączone przy zgaszonym silniku i po zniknięciu maszyny. Test wyglądu:
+  `OA_FLAME_TEST=1` (stała moc), `OA_FLAME_LOG=1`. `OA_CAM_ACTOR=gracz` — kamera testowa na maszynę gracza.
+- Podsumowanie misji w stylu E10 (`scripts/end_ext.gd`, `OaEndExt`) zamiast okna ImMissionEnd (Classic i `OA_OLD_MENU`
+  bez zmian): punktacja wierszami (ikony z gry, liczba × punkty, odliczanie), osiągnięcia, wynik misji i całkowity,
+  „Kontynuacja kampanii” / „Powtórka misji” i „Wyjście do głównego menu” (`_end_choice`), klawisze jak dotąd.
+  Test `tests/end_e10_test.gd` 6/6; `OA_END_SHOT=plik.png` — zrzut po 4 s.
+- Testy: heli_e8 22/22, jet_e8 9/9, dron 11/11, wybór maszyny 9/9, pauza 8/8, podsumowanie 6/6, regresja misji bez
+  zmian. Zrzuty z PC: `work/pomiary/etap311/` (hangar, widoki, gra_f16, gra_kolibri, koniec_misji, płomień).

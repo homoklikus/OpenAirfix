@@ -1999,6 +1999,8 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 		_apply_aircraft_type(ac, type)
 		ac.add_child(model)
 		root = ac
+		if OaExtAircraft.is_jet(type) and model is Node3D:   # Etap 311: płomień i smuga z dyszy [rozszerzenie]
+			OaJetFlame.attach(model as Node3D, ac)
 	else:
 		root = Node3D.new()
 		root.add_child(model)
@@ -2027,7 +2029,10 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 		h = UNIT_HEALTH[type]
 	a["health"] = h
 	a["max_health"] = h
-	a["radius"] = _radius_of(model)
+	# Etap 311 [rozszerzenie]: maszyny Rozszerzonej — bryła zderzeń i promień z poprzednich, prostych modeli
+	# (assets/rozszerzenie/modele/kolizja), a wygląd z nowych (Astra, ~60–140 tys. trójkątów): rozgrywka bez zmian
+	var proxy: Node3D = OaExtAircraft.collision_proxy(type) if OaExtAircraft.has(type) else null
+	a["radius"] = _radius_of(proxy if proxy else model)
 	# Etap 259 (R103): sterowiec i lotniskowiec — plan „destroyed” (AfVehicle::SetSkin +0x3d8 ze skórki +0x2c,
 	# ukryty do drugiej fazy ginięcia) z osobnego GLB (ccf2gltf --root destroyed) [kod]
 	if DYING.has(type):
@@ -2073,7 +2078,7 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 				a["weapons"][wn] = int(weapons.WEAPONS[wn]["max"])
 	# AfVehicle::SetSkin tworzy dynamiczny BSP z siatki każdego pojazdu (AfEngine 0x1001b58e, Etap 38) [kod];
 	# Etap 58: także dla pojazdów bez AI (reflektor, sterowce, działa nadbrzeżne…) — trafiają je pociski
-	a["bsp_body"] = _register_vehicle_body(root, model)
+	a["bsp_body"] = _register_vehicle_body(root, model, OaExtAircraft.collision_proxy(type) if OaExtAircraft.has(type) else null)
 	if kind == "air":
 		# pojazd z wyłączonym AI stoi (AIDeactivate w skryptach przed aktywacją)
 		root.simulate = false
@@ -2085,13 +2090,15 @@ func create_actor(type: String, name: String, room: String, pos: Vector3, rot: V
 # Etap 38: pojazd jako przeszkoda dla zderzeń bryły innych samolotów. AfVehicle::SetSkin (AfEngine 0x1001b58e)
 # tworzy dynamiczny BSP z siatki modelu (CcObject::CreateDynamicBsp(1), rekurencyjnie), NfActor::DetectCollisions
 # pomija własny BSP, a AfVehicle::EnableBsp (0x10020550) włącza go tylko przy zdrowiu > 0 [kod].
-func _register_vehicle_body(root: Node3D, model: Node) -> bool:
+func _register_vehicle_body(root: Node3D, model: Node, proxy: Node3D = null) -> bool:
 	var inv := root.global_transform.affine_inverse()
 	var faces := PackedVector3Array()
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
+	var src: Node = proxy if proxy else model
+	var base: Transform3D = inv * (model as Node3D).global_transform if proxy and model is Node3D else Transform3D.IDENTITY
+	for mi in src.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null:
 			continue
-		var t: Transform3D = inv * (mi as MeshInstance3D).global_transform
+		var t: Transform3D = base * OaExtAircraft.rel_xf(mi, proxy) if proxy else inv * (mi as MeshInstance3D).global_transform
 		for v in mi.mesh.get_faces():
 			faces.append(t * v)
 	if faces.size() >= 3:
@@ -5152,8 +5159,9 @@ func _update_camera(delta: float) -> void:
 		camera.look_at(Vector3(cl[0], cl[1], cl[2]), Vector3.UP)
 		return
 	var ca := OS.get_environment("OA_CAM_ACTOR").to_lower()
-	if ca != "" and by_name.has(ca) and actors.has(by_name[ca]):
-		var tn: Node3D = actors[by_name[ca]]["node"]
+	var cuid: int = player_uid if ca == "gracz" else int(by_name.get(ca, 0))   # „gracz” — maszyna gracza (Etap 311)
+	if ca != "" and cuid and actors.has(cuid):
+		var tn: Node3D = actors[cuid]["node"]
 		var off := Vector3(1.6, 1.1, 1.6) * float(OS.get_environment("OA_CAM_DIST")) if OS.has_environment("OA_CAM_DIST") else Vector3(1.6, 1.1, 1.6)
 		camera.global_position = tn.global_position + off
 		camera.look_at(tn.global_position, Vector3.UP)
@@ -5258,6 +5266,7 @@ func _update_mouse_capture() -> void:
 			print("[e281] t=%.2f kursor %s" % [time, "przechwycony" if m == Input.MOUSE_MODE_CAPTURED else "widoczny"])
 
 func _exit_tree() -> void:
+	OaExtAircraft.free_proxies()   # Etap 311: bryły zderzeń maszyn Rozszerzonej (sceny poza drzewem)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -5727,7 +5736,8 @@ func _build_hud() -> void:
 	info_win.visible = false
 	info_win.process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.add_child(info_win)
-	end_win = EndWindow.new()
+	# Etap 311 (E10): podsumowanie misji w nowym stylu (scripts/end_ext.gd); stare okno — OA_OLD_MENU [rozszerzenie]
+	end_win = EndWindow.new() if OS.has_environment("OA_OLD_MENU") else OaEndExt.new()
 	end_win.game = self
 	end_win.set_anchors_preset(Control.PRESET_FULL_RECT)
 	end_win.visible = false

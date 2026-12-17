@@ -2,13 +2,13 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://venq7a4to4c6"
+uid="uid://b86ybhtat5fne"
 path="res://.godot/imported/AcHoverfly_oliwka_plotno.png-17e656a98c95babddad25cfb2c035c5e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "44ddae28415bc9471fd0559477b235c1"
+"md5": "8688193f1610b6d96bd91b27d1d33b7a"
 }
 
 [deps]
@@ -20,6 +20,7 @@ dest_files=["res://.godot/imported/AcHoverfly_oliwka_plotno.png-17e656a98c95babd
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -28,6 +29,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

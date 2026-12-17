@@ -4,6 +4,16 @@
  "wpisy": [
   {
    "data": "17.12.2026",
+   "etap": 311,
+   "tytul": "Nowe modele maszyn",
+   "tytul_en": "New aircraft models",
+   "opis": "Szczegółowe Hoverfly, Kolibri i F-16 Jastrząb z płomieniem dopalacza, nowe podsumowanie misji.",
+   "opis_en": "Detailed Hoverfly, Kolibri and F-16 with afterburner flame, new mission debrief.",
+   "obraz": "f16",
+   "nowe": true
+  },
+  {
+   "data": "17.12.2026",
    "etap": 310,
    "tytul": "Żywa woda i nowa pauza",
    "tytul_en": "Living water and new pause",
