@@ -1,7 +1,7 @@
 // Etap 311 [rozszerzenie]: płomień dopalacza odrzutowca — stożek wzdłuż osi Y siatki (UV.y: 0 przy dyszy, 1 na końcu),
 // rdzeń jasny, dalej pomarańcz, „diamenty” fali uderzeniowej, migotanie; moc (0…1) z obrotów silnika.
 shader_type spatial;
-render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode blend_mix, unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 uniform float power = 1.0;
 uniform vec3 core : source_color = vec3(1.0, 0.93, 0.75);
@@ -23,5 +23,9 @@ void fragment() {
 	vec3 c = mix(core, outer, smoothstep(0.0, 0.45, a));
 	c = mix(c, tipc, smoothstep(0.55, 1.0, a) * 0.6);
 	float fade = (1.0 - smoothstep(0.5, 1.0, a));
-	ALBEDO = c * diamonds * flick * rim * fade * (0.2 + 0.85 * power);
+	// Etap 312: mieszanie z przezroczystością zamiast dodawania — na jasnym tle (podłoga, niebo) dodawanie dawało
+	// prawie biały, niewidoczny płomień; teraz zachowuje barwę (rdzeń żółtobiały, dalej pomarańcz, koniec niebieskawy)
+	float k = diamonds * flick * rim * fade * (0.45 + 0.75 * power);
+	ALBEDO = c * (0.85 + 0.5 * power);
+	ALPHA = clamp(k, 0.0, 0.95);
 }

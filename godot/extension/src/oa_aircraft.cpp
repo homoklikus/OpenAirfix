@@ -2134,7 +2134,10 @@ void OaAircraft::tick(double dt) {
         }
     }
     static const bool no_gate = std::getenv("OA_NO_GATE") != nullptr;   // diagnostyka Etapu 107: wykrywanie co krok
-    detect_tick_ = detect_counter_ > 20u || no_gate;
+    // Etap 312 [rozszerzenie]: śmigłowiec (gry nie ma) — wykrywanie w każdym kroku. Bramka z kodu samolotu przy małej
+    // prędkości śmigłowca (≈ 1 j./s → co 21 kroków) pozwalała wcisnąć się w ścianę / podłogę między wykryciami
+    // i maszyna „wpadała pod teksturę” albo ginęła regułą „przez ścianę”. Samoloty bez zmian.
+    detect_tick_ = detect_counter_ > 20u || no_gate || heli_;
     if (detect_tick_) {
         if (collisions_ && !collide_obb_cc(r, pos)) collide_obb(r, pos);
         // odpowiedź na zderzenie woła CalcAuxiliary (AirCraft 0x10008051 i dalej) — prędkość +0x2f4 do licznika spoczynku

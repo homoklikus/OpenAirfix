@@ -82,6 +82,10 @@ var gctl: Array = []   # diagnostyka Etapu 156 (OA_GCTL)
 # ------------------------------------------------------------------ start
 
 func _ready() -> void:
+	var vrec := VisRecorder.new()   # Etap 312: zapis położeń po kroku fizyki (płynny obraz)
+	vrec.game = self
+	vrec.process_physics_priority = 1000
+	add_child(vrec)
 	OaLightMapLight.provider = self   # Etap 230 (R78): obiekty pokoju dla warstwy mapy światła
 	OaLightMapLight._infos.clear()
 	if OS.has_environment("OA_GU_VIEW"):   # diagnostyka pojazdów (Etap 59)
@@ -394,6 +398,9 @@ func _load_level(name: String) -> void:
 	var bg := int(Engine.get_meta("oa_loading_idx", 0))
 	if bg <= 0:
 		bg = RandomNumberGenerator.new().randi_range(1, 25)
+	if not Engine.has_meta("oa_loading_title"):   # Etap 312: tytuł ekranu ładowania, gdy misja startuje bez menu
+		Engine.set_meta("oa_loading_title", OaHouseLevel.display_name(dogfight_level, language) if dogfight_level != "" else mission_name)
+		Engine.set_meta("oa_language", language)
 	var ld := OaLoading.begin(self, bg)
 	var vp := get_viewport()
 	var d3 := vp.disable_3d
@@ -405,6 +412,8 @@ func _load_level(name: String) -> void:
 		ld.end()
 	if Engine.has_meta("oa_loading_idx"):
 		Engine.remove_meta("oa_loading_idx")
+	if Engine.has_meta("oa_loading_title"):
+		Engine.remove_meta("oa_loading_title")
 
 func _load_scene_progress(path: String, ld: OaLoading) -> PackedScene:
 	if ld == null or ResourceLoader.load_threaded_request(path) != OK:
@@ -3929,6 +3938,7 @@ func mission_score() -> Dictionary:
 # ------------------------------------------------------------------ pętla
 
 func _physics_process(delta: float) -> void:
+	_vis_reset()   # Etap 312: modele z powrotem w położeniu fizyki, zanim policzy się krok (rozgrywka bez zmian)
 	time += delta
 	if pid == 0:
 		return
@@ -4892,19 +4902,125 @@ func _after(t: float, f: Callable) -> void:
 	tm.timeout.connect(tm.queue_free)
 	tm.start()
 
+# Etap 312 [rozszerzenie]: płynny obraz przy odświeżaniu wyższym niż krok fizyki (60 Hz) — model samolotu (pierwsze
+# dziecko węzła OaAircraft) rysowany w położeniu pośrednim między dwoma ostatnimi krokami fizyki
+# (Engine.get_physics_interpolation_fraction), kamera też. Sam węzeł fizyki się nie zmienia, a na początku każdego kroku
+# model wraca na miejsce (_vis_reset) — logika gry, broń i zderzenia widzą to samo co dotąd. Bez okna (testy,
+# serwer) wyłączone; OA_NO_VIS_INTERP=1 — wyłączenie do porównań.
+var _vis_on := DisplayServer.get_name() != "headless" and not OS.has_environment("OA_NO_VIS_INTERP")
+var _vis := {}   # węzeł → [poprzedni, bieżący] global_transform po kroku fizyki
+var _vis_moved: Array = []
+
+class VisRecorder extends Node:
+	var game
+	func _physics_process(_d: float) -> void:
+		game._vis_record()
+
+func _vis_record() -> void:
+	var seen := {}
+	for u in actors:
+		var a: Dictionary = actors[u]
+		var n = a.get("node")
+		if not (n is OaAircraft) or not is_instance_valid(n) or (n as Node).get_child_count() == 0:
+			continue
+		var cur: Transform3D = (n as Node3D).global_transform
+		var v: Array = _vis.get(n, [cur, cur])
+		# teleport (pojawienie, odrodzenie) — bez smużenia
+		v = [cur if v[1].origin.distance_squared_to(cur.origin) > 1.0 else v[1], cur]
+		_vis[n] = v
+		seen[n] = true
+	for k in _vis.keys():
+		if not seen.has(k):
+			_vis.erase(k)
+
+func _vis_reset() -> void:
+	for m in _vis_moved:
+		if is_instance_valid(m[0]):
+			(m[0] as Node3D).transform = m[1]
+	_vis_moved.clear()
+
+func _vis_interpolate() -> void:
+	_vis_reset()
+	if not _vis_on or get_tree().paused:
+		return
+	var f := Engine.get_physics_interpolation_fraction()
+	for n in _vis:
+		if not is_instance_valid(n):
+			continue
+		var v: Array = _vis[n]
+		var model := (n as Node).get_child(0) as Node3D
+		if model == null:
+			continue
+		var it: Transform3D = (v[0] as Transform3D).interpolate_with(v[1], f)
+		var rest := model.transform
+		_vis_moved.append([model, rest])
+		model.transform = (n as Node3D).global_transform.affine_inverse() * it * rest
+
+func _vis_xf(n: Node3D) -> Transform3D:
+	if _vis_on and _vis.has(n):
+		var v: Array = _vis[n]
+		return (v[0] as Transform3D).interpolate_with(v[1], Engine.get_physics_interpolation_fraction())
+	return n.global_transform
+
+func _vis_pos(n: Node3D) -> Vector3:
+	if _vis_on and _vis.has(n):
+		var v: Array = _vis[n]
+		return (v[0] as Transform3D).origin.lerp((v[1] as Transform3D).origin, Engine.get_physics_interpolation_fraction())
+	return n.global_position
+
+var _fps_t := 0.0
+var _fps_max := 0.0
+var _fps_n := 0
+var _prof := [0, 0, 0, 0, 0, 0]
+var _prof_n := 0
+
 func _process(delta: float) -> void:
+	if OS.has_environment("OA_FPS_LOG"):   # Etap 312: diagnostyka płynności (kl./s, najdłuższa klatka w sekundzie)
+		_fps_t += delta
+		_fps_n += 1
+		_fps_max = maxf(_fps_max, delta)
+		if _fps_t >= 1.0:
+			var vrid := get_viewport().get_viewport_rid()
+			RenderingServer.viewport_set_measure_render_time(vrid, true)
+			print("[fps] węzły=%d sieroty=%d render_cpu=%.1f ms render_gpu=%.1f ms widoki=%d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), RenderingServer.viewport_get_measured_render_time_cpu(vrid),
+				RenderingServer.viewport_get_measured_render_time_gpu(vrid), get_tree().root.find_children("*", "SubViewport", true, false).size()])
+			print("[fps] t=%.1f kl./s=%d max_klatka=%.1f ms proces=%.1f ms fizyka=%.1f ms trójkąty=%d wywołania=%d obiekty=%d" % [time, _fps_n, _fps_max * 1000.0,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
+			_fps_t = 0.0
+			_fps_n = 0
+			_fps_max = 0.0
 	Controls.reset_tick()
+	var prof := OS.has_environment("OA_FPS_LOG")
+	var t0 := Time.get_ticks_usec()
 	_update_mouse_capture()
 	_update_obj_lights(delta)
+	var t1 := Time.get_ticks_usec()
 	_update_props(delta)
+	var t2 := Time.get_ticks_usec()
+	_vis_interpolate()
 	_update_camera(delta)
 	if backdrop and camera:   # Etap 173 (R60): tło w położeniu kamery, chmury 0.05·dt (NfEngine 0x10040505…) [kod]
 		OaBackdrop.update(backdrop, camera.global_position, 0.0 if get_tree().paused else delta)
+	var t3 := Time.get_ticks_usec()
 	_update_actor_shadows()
+	var t4 := Time.get_ticks_usec()
 	_update_hud()
+	var t5 := Time.get_ticks_usec()
 	_update_sounds(delta)
 	if not _flashing.is_empty():
 		_update_flashes(delta)
+	if prof:
+		var t6 := Time.get_ticks_usec()
+		for i in 6:
+			_prof[i] += [t1 - t0, t2 - t1, t3 - t2, t4 - t3, t5 - t4, t6 - t5][i]
+		if _fps_n == 0:
+			print("[fps] ms/kl.: światła %.1f śmigła %.1f kamera %.1f cienie %.1f hud %.1f dźwięk %.1f" % (_prof.map(func(x): return x / 1000.0 / maxf(1.0, _prof_n))))
+			_prof = [0, 0, 0, 0, 0, 0]
+			_prof_n = 0
+		_prof_n += 1
 
 # śmigła samolotów: obrót dt·rpm·120/(1 + 0.3·i) przy zdrowiu > 0 i przenikanie łopaty / tarcza (OaProps, Etap 94)
 func _update_props(delta: float) -> void:
@@ -5175,7 +5291,7 @@ func _update_camera(delta: float) -> void:
 	if _orbit_active:
 		return   # Etap 256: kamera pauzy (NfMission::RefreshCameraFx) — _pause_tick
 	var n: Node3D = actors[player_uid]["node"]
-	var b := n.global_transform.basis.orthonormalized()
+	var b := _vis_xf(n).basis.orthonormalized()
 	var rear := Controls.held("+camera_rear") or OS.get_environment("OA_CAM_REAR") == "1"   # test Etapu 222
 	if rear != _cam_rear_held:   # zbocze klawisza → „camera_rear 1/0” (patrz _camera_cmd) [kod]
 		_cam_rear_held = rear
@@ -5192,25 +5308,29 @@ func _update_camera(delta: float) -> void:
 	#   potem PhLine od pojazdu (+0x1a4) do kamery (statyczne i dynamiczne BSP, portale): przy trafieniu kamera =
 	#   pojazd + (kamera − pojazd)·t (0x1001cea2…0x1001cf99); obrót kamery z kierunku na pojazd (CcAxisRot::FromDirection,
 	#   0x1001d016) — bez przechyłu.
-	var pos := n.global_position
+	var pos := _vis_pos(n)
 	# przód samolotu w porcie = +b.z (oś z gry po odbiciu); znak x — Etap 234 [rachunek z odbicia osi z portu]: węzeł ma obrót
 	# o π (Etap 156), B = (M·R·M)·Ry(π) → B·x̂ = −prawo gry, więc +x gry = −b.x; przesunięcia x w grze są zerowe
 	var o := b.z * cam_off.z - b.x * cam_off.x + Vector3(0, cam_off.y, 0)
 	var l2 := o.length_squared()
 	if not _cam_init or time <= 0.2:
 		_cam_pos = pos + o
+		_cam_prev = _cam_pos
 		_cam_init = true
 		_cam_acc = 0.0
 	else:
 		_cam_acc += delta
 		while _cam_acc >= 0.012:
 			_cam_acc -= 0.012
+			_cam_prev = _cam_pos
 			var w := pos + o - _cam_pos
 			var w2 := w.length_squared()
 			if w2 < l2:
 				w *= (sqrt(w2) + 0.001) * 0.99
 			_cam_pos += w * cam_gain
 	var cam := _cam_pos
+	if _vis_on:   # Etap 312: obraz między krokami kamery 12 ms (płynność przy wysokim odświeżaniu)
+		cam = _cam_prev.lerp(_cam_pos, clampf(_cam_acc / 0.012, 0.0, 1.0))
 	if OaAircraft.world_room_count() > 0 and n is OaAircraft:
 		var h: Dictionary = OaAircraft.trace_line_flags(pos, cam, (n as OaAircraft).get_room(), n, true, true, true, false)
 		if bool(h.get("hit", false)):
@@ -5221,6 +5341,7 @@ func _update_camera(delta: float) -> void:
 		camera.look_at(pos, Vector3.UP)
 
 var _cam_pos := Vector3()
+var _cam_prev := Vector3()
 var _cam_acc := 0.0
 var _cam_init := false
 

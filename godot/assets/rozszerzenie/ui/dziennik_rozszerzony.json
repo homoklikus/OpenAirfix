@@ -4,13 +4,23 @@
  "wpisy": [
   {
    "data": "17.12.2026",
+   "etap": 312,
+   "tytul": "Płynny lot i nowe ładowanie",
+   "tytul_en": "Smooth flight and new loading",
+   "opis": "Płynny obraz w locie, nowy ekran ładowania, joystick w śmigłowcach, kolizje i płomień F-16.",
+   "opis_en": "Smooth in-flight image, new loading screen, helicopter joystick, collisions and F-16 flame.",
+   "obraz": "f16",
+   "nowe": true
+  },
+  {
+   "data": "17.12.2026",
    "etap": 311,
    "tytul": "Nowe modele maszyn",
    "tytul_en": "New aircraft models",
    "opis": "Szczegółowe Hoverfly, Kolibri i F-16 Jastrząb z płomieniem dopalacza, nowe podsumowanie misji.",
    "opis_en": "Detailed Hoverfly, Kolibri and F-16 with afterburner flame, new mission debrief.",
    "obraz": "f16",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "17.12.2026",
@@ -20,7 +30,7 @@
    "opis": "Falująca, przejrzysta woda z kaustykami w basenach i nowe menu pauzy.",
    "opis_en": "Rippling, clear pool water with caustics and a new pause menu.",
    "obraz": "basen_tropikalny",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "16.12.2026",
@@ -30,7 +40,7 @@
    "opis": "Nowe okno wyboru maszyny i kamuflażu — także po zestrzeleniu.",
    "opis_en": "New aircraft and camouflage picker — also after being shot down.",
    "obraz": "kryty_basen",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "16.12.2026",
@@ -40,7 +50,7 @@
    "opis": "Gra działa na nowym Godocie 4.8 — misje, menu i testy bez zmian względem 4.7.2.",
    "opis_en": "The game now runs on Godot 4.8 — missions, menus and tests unchanged from 4.7.2.",
    "obraz": "menu",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -50,7 +60,7 @@
    "opis": "Pełna odprawa kampanii w nowym stylu: cały tekst, zdjęcia z odnośników, cele i maszyna.",
    "opis_en": "Full campaign briefing in the new style: whole text, photos from links, goals and aircraft.",
    "obraz": "menu",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -60,7 +70,7 @@
    "opis": "Kamuflaż i trzy naklejki na podglądzie 3D, zapis jako Twoja maszyna.",
    "opis_en": "Camouflage and three stickers on a 3D preview, saved as your aircraft.",
    "obraz": "f16",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -69,7 +79,8 @@
    "tytul_en": "New pilots screen",
    "opis": "Logowanie, nowy pilot ze zdjęciem i karta pilota ze statystykami i medalami.",
    "opis_en": "Log in, enlist a pilot with a photo, and a pilot card with stats and medals.",
-   "obraz": "menu"
+   "obraz": "menu",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -78,7 +89,8 @@
    "tytul_en": "New multiplayer screen",
    "opis": "Załóż grę lub dołącz z listy serwerów — baseny działają też w sieci.",
    "opis_en": "Host or join from the server list — pools now work online too.",
-   "obraz": "kryty_basen"
+   "obraz": "kryty_basen",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -87,7 +99,8 @@
    "tytul_en": "Helicopter like a drone",
    "opis": "Zawis po puszczeniu drążków, lot w bok i obrót — klawiatura, pad i joystick.",
    "opis_en": "Hover when sticks are released, strafe and yaw — keyboard, gamepad and joystick.",
-   "obraz": "smiglowce"
+   "obraz": "smiglowce",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -96,7 +109,8 @@
    "tytul_en": "New settings",
    "opis": "Gra, obraz, dźwięk i sterowanie w jednym ekranie — zmiany zapisują się od razu.",
    "opis_en": "Game, graphics, sound and controls on one screen — changes save immediately.",
-   "obraz": "menu"
+   "obraz": "menu",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -105,7 +119,8 @@
    "tytul_en": "Hangar",
    "opis": "Przegląd wszystkich 17 maszyn: obracany model, osiągi, kamuflaże i lot jednym kliknięciem.",
    "opis_en": "All 17 aircraft: rotating model, performance, camouflages and one-click flight.",
-   "obraz": "f16"
+   "obraz": "f16",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -114,7 +129,8 @@
    "tytul_en": "New campaign screen",
    "opis": "Lista kampanii, misje z postępem i odprawa obok — ukończone misje można powtórzyć.",
    "opis_en": "Campaign list, missions with progress and the briefing alongside; replay completed missions.",
-   "obraz": "menu"
+   "obraz": "menu",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -123,7 +139,8 @@
    "tytul_en": "New dogfight screen",
    "opis": "Gotowe mapy i generator poziomów; mapy można zapisać pod własną nazwą.",
    "opis_en": "Ready maps and a level generator; save maps under your own name.",
-   "obraz": "basen_tropikalny"
+   "obraz": "basen_tropikalny",
+   "nowe": false
   },
   {
    "data": "03.12.2026",
@@ -132,7 +149,8 @@
    "tytul_en": "New main menu",
    "opis": "Ostre w każdej rozdzielczości, z dziennikiem projektu.",
    "opis_en": "Sharp at any resolution, with a project log.",
-   "obraz": "menu"
+   "obraz": "menu",
+   "nowe": false
   },
   {
    "data": "02.12.2026",
@@ -141,7 +159,8 @@
    "tytul_en": "Tropical pool",
    "opis": "Wieża do skoków, wyspy z palmami, brodzik.",
    "opis_en": "Diving tower, palm islands, paddling pool.",
-   "obraz": "basen_tropikalny"
+   "obraz": "basen_tropikalny",
+   "nowe": false
   },
   {
    "data": "02.12.2026",
@@ -150,7 +169,8 @@
    "tytul_en": "Indoor pool",
    "opis": "Nowe pomieszczenie z wodą do pojedynków.",
    "opis_en": "A new room with water for dogfights.",
-   "obraz": "kryty_basen"
+   "obraz": "kryty_basen",
+   "nowe": false
   },
   {
    "data": "02.12.2026",
@@ -159,7 +179,8 @@
    "tytul_en": "F-16 Fighting Falcon",
    "opis": "Odrzutowiec z polską szachownicą.",
    "opis_en": "A jet fighter in Polish markings.",
-   "obraz": "f16"
+   "obraz": "f16",
+   "nowe": false
   },
   {
    "data": "02.12.2026",
@@ -168,7 +189,8 @@
    "tytul_en": "Helicopters",
    "opis": "Hoverfly i Kolibri — model lotu i boty.",
    "opis_en": "Hoverfly and Kolibri — flight model and bots.",
-   "obraz": "smiglowce"
+   "obraz": "smiglowce",
+   "nowe": false
   }
  ]
 }

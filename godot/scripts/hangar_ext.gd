@@ -210,6 +210,12 @@ func _process(dt: float) -> void:
 	if par and size != par.size:
 		position = Vector2.ZERO
 		size = par.size
+	# Etap 312: podgląd 3D renderowany tylko przy widocznym oknie (ukryte okno wyboru maszyny w pojedynku
+	# renderowało model co klatkę i obniżało płynność lotu)
+	var vis := is_visible_in_tree()
+	var mode := SubViewport.UPDATE_ALWAYS if vis else SubViewport.UPDATE_DISABLED
+	if vp and vp.render_target_update_mode != mode:
+		vp.render_target_update_mode = mode
 	if not visible:
 		return
 	if _auto and not _drag:

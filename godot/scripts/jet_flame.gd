@@ -12,7 +12,8 @@ var flame: MeshInstance3D
 var mat: ShaderMaterial
 var smoke: CPUParticles3D
 var radius := 0.012
-var max_len := 0.22
+var max_len := 0.34
+var glow: MeshInstance3D
 
 static func attach(model: Node3D, aircraft: OaAircraft, nozzle_name := "Dysza") -> OaJetFlame:
 	var dz := model.find_child(nozzle_name, true, false) as MeshInstance3D
@@ -24,7 +25,7 @@ static func attach(model: Node3D, aircraft: OaAircraft, nozzle_name := "Dysza") 
 	# tył dyszy w układzie modelu (nos +Z — tył to najmniejsze z)
 	var xf := OaExtAircraft.rel_xf(dz, model)
 	var box: AABB = xf * dz.get_aabb()
-	f.radius = maxf(0.004, minf(box.size.x, box.size.y) * 0.3)
+	f.radius = maxf(0.004, minf(box.size.x, box.size.y) * 0.36)   # Etap 312: średnica wylotu (pomiar siatki: r ≈ 0.022)
 	f.position = Vector3(box.get_center().x, box.get_center().y, box.position.z + 0.002)
 	model.add_child(f)
 	return f
@@ -33,7 +34,7 @@ func _ready() -> void:
 	flame = MeshInstance3D.new()
 	var cone := CylinderMesh.new()
 	cone.top_radius = radius
-	cone.bottom_radius = radius * 0.15
+	cone.bottom_radius = radius * 0.22
 	cone.height = 1.0
 	cone.radial_segments = 16
 	cone.rings = 6
@@ -65,11 +66,12 @@ func _ready() -> void:
 	sc.add_point(Vector2(1, 2.2))
 	smoke.scale_amount_curve = sc
 	var g := Gradient.new()
-	g.set_color(0, Color(0.78, 0.77, 0.75, 0.38))
-	g.set_color(1, Color(0.8, 0.8, 0.8, 0.0))
+	g.set_color(0, Color(0.72, 0.71, 0.69, 0.0))
+	g.add_point(0.15, Color(0.75, 0.74, 0.72, 0.16))
+	g.set_color(g.get_point_count() - 1, Color(0.8, 0.8, 0.8, 0.0))
 	smoke.color_ramp = g
 	var q := QuadMesh.new()
-	q.size = Vector2(radius * 5.0, radius * 5.0)
+	q.size = Vector2(radius * 3.0, radius * 3.0)
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -78,8 +80,25 @@ func _ready() -> void:
 	sm.albedo_texture = _soft_dot()
 	q.material = sm
 	smoke.mesh = q
-	smoke.position = Vector3(0, 0, -radius)
+	smoke.position = Vector3(0, 0, -radius * 6.0)   # smuga zaczyna się za płomieniem, nie kula przy dyszy
 	add_child(smoke)
+	# żar wylotu dyszy — jasny krążek widoczny z tyłu i z boku (płomień sam jest przejrzysty)
+	glow = MeshInstance3D.new()
+	var gq := QuadMesh.new()
+	gq.size = Vector2(radius * 2.6, radius * 2.6)
+	glow.mesh = gq
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	gm.no_depth_test = false
+	gm.albedo_texture = _soft_dot()
+	gm.albedo_color = Color(1.0, 0.62, 0.28)
+	glow.material_override = gm
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.position = Vector3(0, 0, -radius * 0.4)
+	add_child(glow)
 
 static var _dot: Texture2D = null
 static func _soft_dot() -> Texture2D:
@@ -95,7 +114,8 @@ static func _soft_dot() -> Texture2D:
 var _log_t := 0.0
 
 func _process(dt: float) -> void:
-	var on := ac != null and is_instance_valid(ac) and ac.is_engine_running() and ac.visible
+	# płomień od rozruchu (obroty rosną, zanim is_engine_running() zgłosi pracę silnika)
+	var on := ac != null and is_instance_valid(ac) and ac.visible and (ac.is_engine_running() or ac.get_rpm() > 0.02)
 	var p := clampf(ac.get_rpm(), 0.0, 1.0) if on else 0.0
 	if OS.has_environment("OA_FLAME_TEST"):   # test wyglądu: stała moc (np. 1 — pełny dopalacz) niezależnie od silnika
 		on = ac != null and ac.visible
@@ -104,8 +124,9 @@ func _process(dt: float) -> void:
 		_log_t += dt
 		if _log_t > 1.0:
 			_log_t = 0.0
-			print("[płomień] %s silnik=%s rpm=%.2f gaz=%.2f poz=%s r=%.3f" % [ac.name, ac.is_engine_running(), ac.get_rpm(), ac.get_hud_throttle(), global_position, radius])
+			print("[płomień] %s silnik=%s rpm=%.2f gaz=%.2f poz=%s r=%.3f tył=%s góra=%s" % [ac.name, ac.is_engine_running(), ac.get_rpm(), ac.get_hud_throttle(), global_position, radius, -global_basis.z.normalized(), global_basis.y.normalized()])
 	flame.visible = on
+	glow.visible = on
 	smoke.emitting = on and p > 0.3
 	if not on:
 		return
@@ -113,4 +134,8 @@ func _process(dt: float) -> void:
 	flame.scale = Vector3(1, l, 1)
 	flame.position = Vector3(0, 0, -l * 0.5)
 	mat.set_shader_parameter("power", p)
-	smoke.amount_ratio = clampf((p - 0.3) / 0.7, 0.15, 1.0)
+	# CPUParticles3D nie ma amount_ratio (tylko GPUParticles3D) — gęstość smugi przez przezroczystość
+	smoke.color = Color(1, 1, 1, clampf((p - 0.3) / 0.7, 0.15, 1.0))
+	var gs := 0.55 + 0.6 * p
+	glow.scale = Vector3(gs, gs, gs)
+	(glow.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.55 + 0.25 * p, 0.25 + 0.35 * p) * (0.5 + 0.6 * p)

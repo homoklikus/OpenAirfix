@@ -126,7 +126,9 @@ func _rows() -> Array:
 			return [
 				["hdrone", L("Sterowanie śmigłowca", "Helicopter controls"), L("jak dron", "like a drone") if Controls.heli_drone else L("jak samolot (Etap 289)", "like an aircraft (stage 289)"), "cyc"],
 				["hmode", L("Układ gałek pada", "Gamepad stick layout"), (L("tryb 2 — lewa: wznoszenie i obrót", "mode 2 — left: climb and yaw") if m2 else L("tryb 1 — lewa: przód i obrót", "mode 1 — left: forward and yaw")), "cyc"],
-				["i1", L("Wznoszenie / opadanie", "Climb / descend"), L("W / S · pad: ", "W / S · pad: ") + (L("lewa gałka ↑↓", "left stick ↑↓") if m2 else L("prawa gałka ↑↓", "right stick ↑↓")) + L(" · joystick: przepustnica", " · joystick: throttle"), "info"],
+				["ayaw", L("Joystick: oś obrotu", "Joystick: yaw axis"), (L("wykryta (skręć drążek)", "detected (twist the stick)") + (" — " + L("oś %d", "axis %d") % Controls._yaw_learned if Controls._yaw_learned >= 0 else "")) if Controls.axis_yaw < 0 else L("oś %d", "axis %d") % Controls.axis_yaw, "cyc"],
+				["iyaw", L("Joystick: odwróć obrót", "Joystick: invert yaw"), _yn(Controls.inv_yaw), "cyc"],
+				["i1", L("Wznoszenie / opadanie", "Climb / descend"), L("W / S · pad: ", "W / S · pad: ") + (L("lewa gałka ↑↓", "left stick ↑↓") if m2 else L("prawa gałka ↑↓", "right stick ↑↓")) + L(" · joystick: przepustnica (środek — zawis)", " · joystick: throttle (centre — hover)"), "info"],
 				["i2", L("Obrót (odchylenie)", "Yaw"), L("A / D · pad: lewa gałka ←→ · joystick: skręt drążka", "A / D · pad: left stick ←→ · joystick: stick twist"), "info"],
 				["i3", L("Lot w przód / w tył", "Forward / back"), L("↑ / ↓ (klawisze nosa) · pad: ", "↑ / ↓ (pitch keys) · pad: ") + (L("prawa gałka ↑↓", "right stick ↑↓") if m2 else L("lewa gałka ↑↓", "left stick ↑↓")) + L(" · joystick: drążek ↑↓", " · joystick: stick ↑↓"), "info"],
 				["i4", L("Lot w bok", "Sideways"), L("← / → (klawisze zwrotu) · pad: prawa gałka ←→ · joystick: drążek ←→", "← / → (bank keys) · pad: right stick ←→ · joystick: stick ←→"), "info"],
@@ -192,12 +194,14 @@ func _step(k: String, d: int) -> void:
 		"minv": Controls.mouse_invert = not Controls.mouse_invert
 		"hdrone": Controls.heli_drone = not Controls.heli_drone
 		"hmode": Controls.drone_mode2 = not Controls.drone_mode2
+		"ayaw": Controls.axis_yaw = cyc.call([-1, 0, 1, 2, 3, 4, 5, 6, 7], Controls.axis_yaw)
+		"iyaw": Controls.inv_yaw = not Controls.inv_yaw
 		_:
 			return
 	if k in ["mode", "res", "vsync", "fps", "msaa", "r3d", "aniso", "scale", "hud", "pixl", "silh", "glow", "dens"]:
 		OaDisplay.save_settings()
 		OaDisplay.apply(get_tree())
-	elif k in ["profile", "dead", "aroll", "apitch", "athr", "iroll", "ipitch", "mouse", "msens", "minv", "hdrone", "hmode"]:
+	elif k in ["profile", "dead", "aroll", "apitch", "athr", "iroll", "ipitch", "mouse", "msens", "minv", "hdrone", "hmode", "ayaw", "iyaw"]:
 		Controls.save()
 
 func _near(list: Array, v: float):

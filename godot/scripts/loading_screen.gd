@@ -29,7 +29,8 @@ static func begin(parent: Node, background: int) -> OaLoading:
 	l._view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	l._view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_child(l._view)
-	l.add_child(preload("res://scripts/side_fill.gd").new())   # Etap 279 (E2): pasy boczne ekranów szerszych niż 4:3 [rozszerzenie]
+	if OS.has_environment("OA_OLD_MENU"):
+		l.add_child(preload("res://scripts/side_fill.gd").new())   # Etap 279 (E2): pasy boczne ekranów szerszych niż 4:3 [rozszerzenie]
 	parent.add_child(l)
 	l.update(0, "")
 	return l
@@ -60,6 +61,10 @@ func _draw_view() -> void:
 	var ci := _view.get_canvas_item()
 	var sz := get_viewport().get_visible_rect().size
 	RenderingServer.canvas_item_clear(ci)
+	if not OS.has_environment("OA_OLD_MENU"):   # Etap 312 (E10): ekran ładowania Rozszerzonego [rozszerzenie]
+		OaLoadingExt.draw(ci, sz, idx, (lo + (hi - lo) * 0.01 * maxi(pos, 0)) / 100.0, OaLoadingExt.title(),
+			String(Engine.get_meta("oa_language", "Polski")) != "English")
+		return
 	RenderingServer.canvas_item_add_rect(ci, Rect2(Vector2.ZERO, sz), Color.BLACK)
 	RenderingServer.canvas_item_add_set_transform(ci, OaDisplay.fit_xform(sz))
 	var w := 3.94 * (lo + (hi - lo) * 0.01 * maxi(pos, 0))

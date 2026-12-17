@@ -172,11 +172,34 @@ func _process(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	vertex_lights = vertex_lights.filter(func(x): return is_instance_valid(x))
+	var prof := OS.has_environment("OA_FPS_LOG")
 	for i in range(effects.size() - 1, -1, -1):
 		var e: Dictionary = effects[i]
+		var t0 := Time.get_ticks_usec() if prof else 0
 		if not bool(call("_update_" + String(e["kind"]), e, dt)):
 			_free(e)
 			effects.remove_at(i)
+		if prof:
+			var k := String(e["kind"])
+			_prof[k] = int(_prof.get(k, 0)) + Time.get_ticks_usec() - t0
+			_prof_cnt[k] = int(_prof_cnt.get(k, 0)) + 1
+	if prof:
+		_prof_t += dt
+		_prof_fr += 1
+		if _prof_t >= 1.0:
+			var out := []
+			for k in _prof:
+				out.append("%s %.1f ms/kl. (%d)" % [k, _prof[k] / 1000.0 / _prof_fr, _prof_cnt[k] / _prof_fr])
+			print("[fps] efekty: %d, %s; światła wierzchołkowe %d" % [effects.size(), ", ".join(out), vertex_lights.size()])
+			_prof.clear()
+			_prof_cnt.clear()
+			_prof_t = 0.0
+			_prof_fr = 0
+
+var _prof := {}
+var _prof_cnt := {}
+var _prof_t := 0.0
+var _prof_fr := 0
 
 func _free(e: Dictionary) -> void:
 	for n in e.get("nodes", []):

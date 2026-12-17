@@ -106,7 +106,7 @@ func _ready() -> void:
 		print("poziomy Rozszerzonej złożone: ", made)
 	# Etap 279 (E2): ekran ładowania — pasy boczne z przedłużenia blatu zamiast powiększonej kopii ekranu [rozszerzenie]
 	var sf = preload("res://scripts/side_fill.gd").new()
-	sf.active_fn = func() -> bool: return screen == "loading"
+	sf.active_fn = func() -> bool: return screen == "loading" and OS.has_environment("OA_OLD_MENU")   # Etap 312: E10 — bez pasów
 	add_child(sf)
 	if OS.has_environment("OA_DF_NETTEST"):   # test Etapu 193: okno pojedynku, wyszukanie serwerów, wypis i wyjście
 		(func():
@@ -760,6 +760,11 @@ func _draw() -> void:
 	texture_filter = OaDisplay.ui_filter(OaDisplay.fit_scale(size))
 	if not ext_bg:
 		_draw_backdrop()
+	if screen == "loading" and menu_ext != null:   # Etap 312 (E10): ekran ładowania Rozszerzonego [rozszerzenie]
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		OaLoadingExt.draw(get_canvas_item(), size, loading_idx, (load_lo + (load_hi - load_lo) * 0.01 * load_pos) / 100.0,
+			OaLoadingExt.title(), language != "English")
+		return
 	OaUi.base_xform = _xform()
 	draw_set_transform_matrix(_xform())
 	match screen:
@@ -1898,11 +1903,17 @@ func _start_dogfight() -> void:
 	load_hi = 30
 	load_pos = 0
 	Engine.set_meta("oa_loading_idx", loading_idx)   # to samo tło dla paska w misji (Etap 223)
+	_loading_title(OaHouseLevel.display_name(lvl, language))
 	screen = "loading"
 	queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/mission.tscn")
+
+# Etap 312: tytuł ekranu ładowania Rozszerzonego (OaLoadingExt)
+func _loading_title(t: String) -> void:
+	Engine.set_meta("oa_loading_title", t)
+	Engine.set_meta("oa_language", language)
 
 # Etap 210 — pobranie poziomu przed wejściem do gry [kod NfServer::PollRemote 0x1005b0e0 / GetRemoteFile 0x1005c290]:
 # połączenie (Challenge → Accepted), prośba 0x20000003 (0x8c B: „nbn ”, u32 1, bajt 0, ścieżka
@@ -2216,6 +2227,7 @@ func _start_generated() -> void:
 	load_lo = 0
 	load_hi = 30
 	load_pos = 0
+	_loading_title("Misja z generatora" if language != "English" else "Generated mission")
 	Engine.set_meta("oa_loading_idx", loading_idx)
 	screen = "loading"
 	queue_redraw()
@@ -2234,6 +2246,8 @@ func _start() -> void:
 	if OS.has_environment("OA_CAMPAIGN_EXTRA"):
 		args.append_array(OS.get_environment("OA_CAMPAIGN_EXTRA").split(" ", false))
 	print("kampania: start %s (%s)" % [m, aircraft])
+	var bt := OaCampaignExt.clean(String(briefing(side, selected).get("NAME", ""))).replace("\n", " ")
+	_loading_title(("%s · %s" % [("Alianci" if side == "allied" else "Oś") if language != "English" else ("Allies" if side == "allied" else "Axis"), bt]) if bt != "" else m)
 	Engine.set_meta("oa_args", args)
 	Engine.set_meta("oa_return_scene", "res://scenes/frontend.tscn")
 	Engine.set_meta("oa_campaign_args", ["--pilot=" + pilot, "--game=" + game_dir, "--language=" + language])

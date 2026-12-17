@@ -70,6 +70,10 @@ static var pad_profile := "auto"
 static var axis_roll := -1        # −1 = z profilu (0)
 static var axis_pitch := -1       # −1 = z profilu (1)
 static var axis_throttle := -1    # −1 = z profilu (joystick: oś 2 bezwzględnie, pad: spusty), −2 = brak
+static var axis_yaw := -1         # Etap 312: oś obrotu śmigłowca (−1 = wykryta: pierwsza ruszona oś poza drążkiem i gazem)
+static var inv_yaw := false
+static var _rest := {}             # położenie osi przy pierwszym odczycie (spoczynek)
+static var _yaw_learned := -1
 static var inv_roll := false
 static var inv_pitch := false
 static var inv_throttle := false
@@ -117,6 +121,8 @@ static func load_all(game_dir: String) -> void:
 		inv_pitch = bool(cfg.get_value("sterowanie", "odwroc_wysokosc", inv_pitch))
 		inv_throttle = bool(cfg.get_value("sterowanie", "odwroc_gaz", inv_throttle))
 		joy_dead = int(cfg.get_value("sterowanie", "martwa_strefa", joy_dead))
+		axis_yaw = int(cfg.get_value("sterowanie", "os_obrotu", axis_yaw))
+		inv_yaw = bool(cfg.get_value("sterowanie", "odwroc_obrot", inv_yaw))
 		mouse_capture = bool(cfg.get_value("sterowanie", "przechwyc_mysz", mouse_capture))
 	_loaded = true
 	for j in Input.get_connected_joypads():   # diagnostyka: które urządzenie Godot widzi jako joystick (Etap 262c)
@@ -167,6 +173,8 @@ static func save() -> void:
 	cfg.set_value("sterowanie", "odwroc_wysokosc", inv_pitch)
 	cfg.set_value("sterowanie", "odwroc_gaz", inv_throttle)
 	cfg.set_value("sterowanie", "martwa_strefa", joy_dead)
+	cfg.set_value("sterowanie", "os_obrotu", axis_yaw)
+	cfg.set_value("sterowanie", "odwroc_obrot", inv_yaw)
 	cfg.set_value("sterowanie", "przechwyc_mysz", mouse_capture)
 	cfg.save("user://openairfix.cfg")
 	set_bind("", "")   # MouseInvert w user://user.ini
@@ -419,7 +427,43 @@ static func joy_throttle() -> float:
 # tył, „zwrot w lewo / w prawo” (← →) — bok. Pad: tryb 2 — lewa gałka wznoszenie (↑↓) i obrót (←→), prawa przód (↑↓)
 # i bok (←→); tryb 1 — gałki zamienione w pionie (lewa ↑↓ przód, prawa ↑↓ wznoszenie). Joystick: drążek ↑↓ przód,
 # ←→ bok, skręt drążka (oś 2) obrót, przepustnica (oś gazu) wznoszenie (środek = zawis).
+# oś ruszona od położenia przy pierwszym odczycie (o więcej niż 10/255 — próg zmiany oryginału, 0x412092)
+static func _axis_moved(a: int) -> bool:
+	var v := Input.get_joy_axis(0, a)
+	var k := "m%d" % a
+	if not _rest.has(a):
+		_rest[a] = v
+	if _rest.get(k, false):
+		return true
+	if absf(v - float(_rest[a])) > 10.0 / 255.0:
+		_rest[k] = true
+		return true
+	return false
+
+static func _learned_yaw(skip: Array) -> int:
+	if _yaw_learned >= 0:
+		return _yaw_learned
+	for a in range(2, 8):
+		if a in skip:
+			continue
+		var v := Input.get_joy_axis(0, a)
+		if not _rest.has(a):
+			_rest[a] = v
+		elif absf(float(_rest[a])) < 0.2 and absf(v - float(_rest[a])) > 0.35:   # oś centrowana, wyraźnie wychylona
+			_yaw_learned = a
+			print("sterowanie: oś obrotu śmigłowca wykryta — oś %d" % a)
+			return a
+	return -1
+
 static func drone_inputs() -> Vector4:
+	# test (Etap 312): OA_DRONE_IN="do_s:c,y,f,s|do_s:…" — wejścia drona według czasu od startu programu
+	if OS.has_environment("OA_DRONE_IN"):
+		var ts := float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second   # czas gry (kroki fizyki)
+		for part in OS.get_environment("OA_DRONE_IN").split("|"):
+			if ts < float(part.get_slice(":", 0)):
+				var v := part.get_slice(":", 1).split_floats(",")
+				return Vector4(v[0], v[1], v[2], v[3])
+		return Vector4.ZERO
 	var c := 0.0
 	var y := 0.0
 	var f := 0.0
@@ -450,11 +494,23 @@ static func drone_inputs() -> Vector4:
 				f += ly
 				c += ry
 		else:
+			# Etap 312: joystick (HOTAS) — ta sama przyczyna co dawniej w samolotach (Etap 262c): oś przepustnicy jest
+			# bezwzględna i w spoczynku stoi na końcu zakresu (PXN-2113 Pro: oś 2 = +1). Wcześniej oś 2 szła tu na obrót,
+			# więc śmigłowiec kręcił się sam, a przepustnica nie działała bez ręcznego przypisania.
 			var ar := axis_roll if axis_roll >= 0 else JOY_AXIS_LEFT_X
 			var ap := axis_pitch if axis_pitch >= 0 else JOY_AXIS_LEFT_Y
 			sd += dz.call(Input.get_joy_axis(0, ar) * (-1.0 if inv_roll else 1.0))
 			f += -dz.call(Input.get_joy_axis(0, ap) * (-1.0 if inv_pitch else 1.0))
-			y += dz.call(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X if axis_throttle != JOY_AXIS_RIGHT_X else JOY_AXIS_RIGHT_Y))
-			if axis_throttle >= 0:
-				c += -dz.call(Input.get_joy_axis(0, axis_throttle) * (-1.0 if inv_throttle else 1.0))
+			# wznoszenie z przepustnicy (oś gazu jak w samolocie): położenie dźwigni = prędkość wznoszenia, środek = zawis;
+			# dopóki dźwignia nie drgnie od położenia przy starcie, nic nie robi (jak oryginał: zdarzenie dopiero po zmianie)
+			var at := axis_throttle if axis_throttle >= 0 else (JOY_AXIS_RIGHT_X if axis_throttle == -1 else -1)
+			if at >= 0 and _axis_moved(at):
+				c += -dz.call(Input.get_joy_axis(0, at) * (-1.0 if inv_throttle else 1.0))
+			# obrót: przypisana oś odchylenia (skręt drążka / pedały); bez przypisania — pierwsza oś poza drążkiem
+			# i przepustnicą, która ruszy się z położenia spoczynku (skręt drążka), albo hat ←→
+			var ay := axis_yaw if axis_yaw >= 0 else _learned_yaw([ar, ap, at])
+			if ay >= 0:
+				y += dz.call(Input.get_joy_axis(0, ay) * (-1.0 if inv_yaw else 1.0))
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT): y -= 1.0
+			if Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT): y += 1.0
 	return Vector4(clampf(c, -1, 1), clampf(y, -1, 1), clampf(f, -1, 1), clampf(sd, -1, 1))

@@ -765,3 +765,29 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   Test `tests/end_e10_test.gd` 6/6; `OA_END_SHOT=plik.png` — zrzut po 4 s.
 - Testy: heli_e8 22/22, jet_e8 9/9, dron 11/11, wybór maszyny 9/9, pauza 8/8, podsumowanie 6/6, regresja misji bez
   zmian. Zrzuty z PC: `work/pomiary/etap311/` (hangar, widoki, gra_f16, gra_kolibri, koniec_misji, płomień).
+
+## Etap 312 — joystick śmigłowców, kolizje, płynny obraz, ekran ładowania E10, płomień F-16 (2026-12-17)
+- Joystick w śmigłowcach (tryb „jak dron”): oś 2 joysticka PXN-2113 Pro to przepustnica bezwzględna (w spoczynku +1,
+  pomiar `work/pomiary/etap312/joy.txt`), a sterowanie dronem brało ją za obrót — śmigłowiec sam się kręcił. Teraz
+  (`scripts/controls.gd`): przepustnica = ta sama oś co gaz samolotu (środek — zawis), działa dopiero po ruszeniu
+  (> 10/255 od położenia startowego); obrót z osi ustawionej w Ustawieniach (Śmigłowce → „Joystick: oś obrotu”,
+  „Joystick: odwróć obrót”, cfg `os_obrotu` / `odwroc_obrot`) albo wykrytej — pierwsza centrowana oś 2–7 poza drążkiem
+  i gazem wychylona > 0.35 — oraz z grzybka (lewo / prawo).
+- Kolizje: śmigłowiec wykrywa zderzenia z otoczeniem w każdym kroku fizyki (`oa_aircraft.cpp`, `detect_tick_`);
+  wcześniej co ~20 kroków przy wolnym locie, więc wolno lecący śmigłowiec wchodził w ścianę / pod teksturę
+  i ginął „przez ścianę”. Samoloty bez zmian (regresja misji 44.82 / 96.55 / 106.68 — jak baza).
+- Płynny obraz: fizyka 60 Hz, ekran ~144 Hz — model maszyny i kamera były przesuwane skokowo. Interpolacja wizualna
+  (`mission_game.gd`: `VisRecorder`, `_vis_interpolate`, `_vis_xf`): model rysowany między dwoma ostatnimi stanami
+  fizyki (`Engine.get_physics_interpolation_fraction`), teleport > 1 j. bez smużenia; logika gry bez zmian. Wyłączenie:
+  `OA_NO_VIS_INTERP=1`; diagnostyka `OA_FPS_LOG=1`. Ukryte okno wyboru maszyny (podgląd 3D) nie renderuje się
+  w tle (`hangar_ext.gd`: SubViewport `UPDATE_DISABLED`, gdy niewidoczne).
+- Ekran ładowania E10 (`scripts/loading_ext.gd`, `OaLoadingExt`; Classic i `OA_OLD_MENU` bez zmian): tło menu,
+  „WCZYTYWANIE”, nazwa poziomu / misji (meta `oa_loading_title`: pojedynek, kampania „Alianci/Oś · nazwa”, generator,
+  start misji bez menu), zdjęcie i porada wycięte z losowanego obrazu ładowania gry `load<N>` (kafle 640×480, tekst
+  porady w obrazie, w języku gry) w ramkach oraz pasek postępu z procentami. Bez bocznych pasów OaSideFill.
+- Płomień F-16: błąd — `CPUParticles3D` nie ma `amount_ratio` (563 błędy skryptu w locie, płomień nie skalował się);
+  gęstość smugi teraz przez `color.a`. Shader `ext_dysza` z mieszaniem przezroczystym zamiast dodawania (na jasnym tle
+  płomień był biały i niewidoczny), dłuższy (0.34), szerszy (r = 0.36 × wylot), żar wylotu (billboard), płomień od
+  rozruchu silnika, smuga zaczyna się za płomieniem. Zrzuty: `work/pomiary/etap312/f16_*.png`.
+- Testy: menu 18/18, piloci 24/24, dron, heli_e8, jet_e8, wybór maszyny, pauza, podsumowanie, controls_e4 — 0 błędów;
+  regresja misji bez zmian.
