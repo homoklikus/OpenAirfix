@@ -318,8 +318,78 @@ func _roundel(c: Vector2, r: float) -> void:
 	draw_circle(c, r * 0.62, Color("f1ecdc"))
 	draw_circle(c, r * 0.315, Color("b3202a"))
 
-# skrzydełka z kokardą (własne, zamiast logo Airfix — pkt 3)
-func _wings(cx: float, cy: float, k: float) -> void:
+# Etap 315: logo oryginalnej gry (skrzydlate „Airfix Dogfighter” z górnego pasa menu, kafle mainmenu1…3.gti z instalacji
+# gracza, wycinek i usunięcie żółtej tapety jak w launcherze — extract_game_logo) — wczytywane w locie, nie ma go
+# w repozytorium. Gdy gra nie jest dostępna, zastępcze skrzydełka z kokardą (pkt 3).
+static var _logo_tex: Texture2D = null
+static var _logo_done := false
+
+static func _sstep(e0: float, e1: float, x: float) -> float:
+	var t := clampf((x - e0) / (e1 - e0), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+static func game_logo() -> Texture2D:
+	if _logo_done:
+		return _logo_tex
+	_logo_done = true
+	var band := Image.create(640, 256, false, Image.FORMAT_RGBA8)
+	var x0 := 0
+	for i in range(1, 4):
+		var raw := OaUi.read("Graphics/Frontend/MainMenu/mainmenu%d.gti" % i)
+		var img: Image = OaMission.gti_image(raw) if not raw.is_empty() else null
+		if img == null:
+			return null
+		img.convert(Image.FORMAT_RGBA8)
+		band.blit_rect(img, Rect2i(0, 0, mini(img.get_width(), 640 - x0), mini(img.get_height(), 256)), Vector2i(x0, 0))
+		x0 += img.get_width()
+	var cx := 96
+	var cy := 8
+	var out := Image.create(452, 112, false, Image.FORMAT_RGBA8)
+	for y in 112:
+		for x in 452:
+			var c := band.get_pixel(cx + x, cy + y)
+			var r := c.r
+			var g := c.g
+			var b := c.b
+			var mx := maxf(r, maxf(g, b))
+			var mn := minf(r, minf(g, b))
+			var d := mx - mn
+			var hue := 0.0
+			if d > 1e-5:
+				if mx == r: hue = 60.0 * fposmod((g - b) / d, 6.0)
+				elif mx == g: hue = 60.0 * ((b - r) / d + 2.0)
+				else: hue = 60.0 * ((r - g) / d + 4.0)
+			var sat := d / mx if mx > 0.0 else 0.0
+			var hd := minf(absf(hue - 48.0), 360.0 - absf(hue - 48.0))
+			var yellow := (1.0 - _sstep(14, 30, hd)) * _sstep(0.30, 0.50, sat)
+			var wall := yellow * _sstep(0.25, 0.40, mx)
+			var shadow := yellow * (1.0 - _sstep(0.25, 0.40, mx))
+			var a := 1.0 - wall
+			if shadow > 0.0:
+				var k := 1.0 - shadow
+				r *= k; g *= k; b *= k
+				a = maxf(a * (1.0 - shadow), shadow * 0.55 * (1.0 - mx / 0.4))
+			if wall > 0.0:
+				var m := minf(r, g)
+				r = m; g = m
+			out.set_pixel(x, y, Color(r, g, b, clampf(a, 0.0, 1.0)))
+	_logo_tex = ImageTexture.create_from_image(out)
+	return _logo_tex
+
+# logo gry wpisane w prostokąt o środku (cx, cy) i wysokości h (układ 1920×1080); false — brak gry
+# src_h — wysokość wycinka od góry (72 — same skrzydła z kokardą Airfix, bez napisu DOGFIGHTER)
+func _logo(cx: float, cy: float, h: float, src_h := 112.0) -> bool:
+	var t := game_logo()
+	if t == null:
+		return false
+	var sz := Vector2(t.get_width() * h / src_h, h) * _s
+	draw_texture_rect_region(t, Rect2(P(cx, cy) - sz * 0.5, sz), Rect2(0, 0, t.get_width(), src_h))
+	return true
+
+# skrzydełka z kokardą (zastępcze, gdy brak logo gry — pkt 3)
+func _wings(cx: float, cy: float, k: float, full := true) -> void:
+	if _logo(cx, cy, 104.0 * k) if full else _logo(cx, cy, 74.0 * k, 72.0):
+		return
 	var lw := [Vector2(190, 30), Vector2(20, 14), Vector2(4, 22), Vector2(176, 40), Vector2(12, 34), Vector2(2, 44),
 		Vector2(172, 50), Vector2(28, 54), Vector2(22, 62), Vector2(186, 58)]
 	for side in [-1.0, 1.0]:
@@ -345,7 +415,7 @@ func _draw_header() -> void:
 	for v in [Vector2(19, 19), Vector2(19, 229), Vector2(985, 19), Vector2(905, 229)]:
 		_rivet(P(v.x, v.y))
 	_roundel(P(124, 124), 92 * _s)
-	_wings(478, 57, 1.0)
+	_wings(478, 46, 1.0, false)   # w nagłówku same skrzydła — pod nimi napis „OpenAirfix”
 	# „OpenAirfix” — kremowe z ciemnym konturem
 	_italic(f_osw_b, P(248, 140), "OpenAirfix", fs(86), Color("f3e6bd"), HORIZONTAL_ALIGNMENT_CENTER, 470 * _s, fs(9), Color("1b1f12"))
 	# paski prędkości i belka „EXTENDED”

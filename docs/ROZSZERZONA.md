@@ -804,3 +804,10 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
 - Sprawdzone w Godocie 4.8 na PC: pojedynek F-16 (PL), Kolibri (EN), AlliedMission1 z bombami — 0 błędów skryptu;
   zrzuty `work/pomiary/etap313/`. Regresja misji 44.82 / 96.55 / 106.68 bez zmian; pauza, podsumowanie, heli_e8,
   jet_e8 — 0 błędów.
+
+## Etap 315 — logo oryginalnej gry w menu głównym (2026-12-17)
+- Decyzja użytkownika: zamiast zastępczych skrzydełek z kokardą (pkt 3 ustaleń E10) logo oryginalnej gry — w nagłówku
+  (same skrzydła z kokardą Airfix nad napisem „OpenAirfix”) i pośrodku dolnego paska (pełne logo z napisem DOGFIGHTER).
+- `menu_ext.gd`: `OaMenuExt.game_logo()` składa górny pas menu z `Graphics/Frontend/MainMenu/mainmenu1…3.gti`
+  instalacji gracza, wycina logo (96, 8, 452×112) i usuwa żółtą tapetę jak launcher (`extract_game_logo`). Logo
+  powstaje w locie i nie trafia do repozytorium; bez gry — dawne skrzydełka.
