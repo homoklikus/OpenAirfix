@@ -40,3 +40,7 @@ godot/tests/_e29*
 
 # materiały referencyjne użytkownika (licencje nieustalone) — tylko lokalnie (Etap 310)
 Referencje/
+
+# kopie zapasowe narzędzia patch
+*.orig
+*.rej
