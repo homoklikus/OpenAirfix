@@ -791,3 +791,16 @@ Ustalenia całego bloku E10 (nowy interfejs, 23 decyzje użytkownika, makieta): 
   rozruchu silnika, smuga zaczyna się za płomieniem. Zrzuty: `work/pomiary/etap312/f16_*.png`.
 - Testy: menu 18/18, piloci 24/24, dron, heli_e8, jet_e8, wybór maszyny, pauza, podsumowanie, controls_e4 — 0 błędów;
   regresja misji bez zmian.
+
+## Etap 313 — nowy HUD w locie (2026-12-17)
+- Projekt i prototyp od użytkownika w `Referencje/HUD/` (podgląd HTML, rendery, `Godot/hud_ext.gd`, `Godot/hud.patch`);
+  katalog zostaje lokalnie. Wdrożenie: `godot/scripts/hud_ext.gd` + łatka w trzech miejscach `OaMissionGame.HudDraw`
+  (`mission_game.gd`; kopia przed zmianą `tools/e313pre/`). Stary HUD: `OA_CLASSIC_HUD=1`. Classic bez zmian.
+- Elementy: tabliczka trybu i nazwy mapy / misji ze znakiem frakcji (gwiazda — alianci, krzyż belkowy — Oś;
+  Hoverfly i F-16 alianci, Kolibri Oś — tylko grafika), kompas kursu, wynik pojedynku i zegar (odliczanie przy limicie
+  czasu), prędkościomierz z łukiem gazu, kadłub i paliwo z ostrzeżeniami, amunicja / technika, do 3 aktywnych
+  komunikatów, obracany radar (zasięg 24 j. jak oryginał), nowe celowniki i celownik bombowy (Bomb / ABomb —
+  przewidywany punkt upadku z `trace_projectile`, strzałka poza polem celowania).
+- Sprawdzone w Godocie 4.8 na PC: pojedynek F-16 (PL), Kolibri (EN), AlliedMission1 z bombami — 0 błędów skryptu;
+  zrzuty `work/pomiary/etap313/`. Regresja misji 44.82 / 96.55 / 106.68 bez zmian; pauza, podsumowanie, heli_e8,
+  jet_e8 — 0 błędów.

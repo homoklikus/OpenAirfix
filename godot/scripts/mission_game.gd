@@ -6036,6 +6036,7 @@ class MulLayer extends Control:
 			draw_rect(r[0], Color(c.r, c.g, c.b, 1.0))
 
 class HudDraw extends Control:
+	var instruments = preload("res://scripts/hud_ext.gd").new() if not OS.has_environment("OA_CLASSIC_HUD") else null
 	var game
 	var counters := {}       # nazwa → [cyfra0..3] (bębny licznika, FUN_10009280)
 	var last_t := -1.0
@@ -6074,6 +6075,9 @@ class HudDraw extends Control:
 				mul_layer.queue_redraw()
 			return
 		_sights(a, ac, s, dt)
+		if instruments != null:
+			instruments.paint(self, game, a, ac, hr)
+			return
 		draw_set_transform_matrix(_cur_xf())
 		OaUi.base_xform = _cur_xf()   # tekst (OaUi.Font.draw_line) składa przekształcenie z tym
 		_messages(W, H, dt)
@@ -6184,7 +6188,10 @@ class HudDraw extends Control:
 				continue
 			var sp := cam.unproject_position(p)
 			var ws := Vector2(float(st["w"]), float(st["h"])) * s
-			draw_texture_rect(t, Rect2(sp - ws * 0.5, ws), false, st.get("col", Color8(255, 255, 255, 127)))
+			if instruments != null:
+				instruments.sight(self, sp, kind, float(st["w"]) / maxf(1, t.get_width()), st.get("col", Color.WHITE))
+			else:
+				draw_texture_rect(t, Rect2(sp - ws * 0.5, ws), false, st.get("col", Color8(255, 255, 255, 127)))
 
 	# --- HUD samolotu (FUN_10006b00)
 	func _aircraft(a: Dictionary, ac: OaAircraft, W: float, H: float, dt: float) -> void:

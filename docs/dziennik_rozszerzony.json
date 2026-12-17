@@ -4,13 +4,23 @@
  "wpisy": [
   {
    "data": "17.12.2026",
+   "etap": 313,
+   "tytul": "Nowy HUD w locie",
+   "tytul_en": "New flight HUD",
+   "opis": "Kompas, zegar i wynik u góry, prędkościomierz z gazem, nowy radar, celownik bombowy i znaki frakcji.",
+   "opis_en": "Compass, clock and score on top, speed dial with throttle, new radar, bomb sight and faction badges.",
+   "obraz": "f16",
+   "nowe": true
+  },
+  {
+   "data": "17.12.2026",
    "etap": 312,
    "tytul": "Płynny lot i nowe ładowanie",
    "tytul_en": "Smooth flight and new loading",
    "opis": "Płynny obraz w locie, nowy ekran ładowania, joystick w śmigłowcach, kolizje i płomień F-16.",
    "opis_en": "Smooth in-flight image, new loading screen, helicopter joystick, collisions and F-16 flame.",
    "obraz": "f16",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "17.12.2026",
