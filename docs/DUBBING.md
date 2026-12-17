@@ -58,3 +58,21 @@ a odprawy — tekstem na ekranie odprawy. Dubbing to nowa warstwa silnika OpenAi
 - Prawa: teksty kwestii pochodzą z oryginału, więc paczki głosowe są utworami zależnymi. Na razie traktujemy je jak
   skonwertowane zasoby: lokalnie, poza repozytorium, do czasu wyjaśnienia.
 - Obsada ról, reżyseria, ewentualny głos syntetyczny do prototypowania — do decyzji.
+
+## Etap 314 — pierwsza paczka: „Słuszna sprawa” (allied1), PL, wersja próbna 2 (2026-12-17)
+- Źródło: `Referencje/OpenAirfix_Misja1_PL_v2/` (lokalnie) — 39 kwestii (5 odprawy, 21 meldunków 1100–1112 i 1000–1007,
+  13 wspólnych 120–132), głos syntetyczny; 39 czystych OGG + 34 warianty `radio/` z gotowym filtrem. Zainstalowane
+  instalatorem paczki (`instaluj.py` — sumy SHA256, `git apply` w katalogu tymczasowym, kopia w
+  `work/kopia_dubbing_*`); kopie skryptów sprzed zmiany także w `tools/e314pre/`.
+- Silnik: `godot/scripts/dubbing.gd` (węzeł `oa_dub` w misji i na ekranie Kampania): `voice_language` / `subtitles`
+  z `launcher.json` (albo `OA_VOICE`, `OA_SUBTITLES`), kolejka kanału radiowego, przerwanie przez 1000–1007, 120, 121,
+  152, 153, wyciszanie Music/SFX o 8 dB, pauza głosu w menu. Odprawa: automatyczny odczyt treści, V — start/stop,
+  1–4 — tytuł, zarys, cele główne, poboczne. `OA_LIVE_RADIO=1` — filtr silnika zamiast wariantów `radio/`.
+- Poprawka po teście na PC: przy kilku komunikatach naraz napisy czekały w kolejce na głos (do ~8 s spóźnienia
+  w przejściu testowym), a komunikat systemowy (np. 1000) czyścił kolejkę razem z napisami — część tekstów misji nie
+  pojawiała się wcale. Teraz kwestia czekająca > 4 s (zegar stoi w pauzie) i kwestie przerwane pokazują sam napis.
+- Rozpowszechnianie: `godot/voice/` poza repozytorium (`.gitignore` w katalogu + wykluczenie w `tools/github/pakiet.sh`);
+  w lokalnym AppImage kopiowany do szablonu i projektu roboczego (`Linux/zbuduj.sh`, `Linux/AppRun`).
+- Test: AlliedMission1 (przejście, `OA_VOICE=pl`) — wszystkie meldunki rozpoznane, 0 błędów; pełna odprawa (`OA_CAMP_FULL=1`,
+  `OA_CAMP_SHOT=plik.png`) — odczyt `brief_allied1_text`, przyciski „[1] Tytuł”, „[2] Zarys”, „[3]/[4] Odsłuch”, „Stop”.
+  Regresja misji bez zmian (bez paczki głosowej zachowanie jak dotąd).

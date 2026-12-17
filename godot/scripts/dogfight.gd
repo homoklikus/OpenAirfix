@@ -400,7 +400,10 @@ func _end(id: int, fb: String) -> void:
 	if settings:
 		settings.visible = false
 	var t := _t(id, fb)
-	game._push_msg(t, 7.0)
+	if id in [152, 153] and game.get("oa_dub") != null:
+		game.oa_dub.message(id, t, 7.0, game._push_msg)
+	else:
+		game._push_msg(t, 7.0)
 	game._log("Message(%d): %s" % [id, t])
 	game.result = t
 	game._log("WYNIK: pojedynek — " + _score_line())

@@ -81,7 +81,10 @@ var gctl: Array = []   # diagnostyka Etapu 156 (OA_GCTL)
 
 # ------------------------------------------------------------------ start
 
+var oa_dub := preload("res://scripts/dubbing.gd").new()
+
 func _ready() -> void:
+	add_child(oa_dub)
 	var vrec := VisRecorder.new()   # Etap 312: zapis położeń po kroku fizyki (płynny obraz)
 	vrec.game = self
 	vrec.process_physics_priority = 1000
@@ -2337,7 +2340,7 @@ func _destroy_scoring(uid: int, killer: int) -> void:
 		var base: bool = a["type"] in ["GuAllyBase", "GuAxisBase"]
 		var id := 120 if base else 121
 		var txt: String = texts.get(str(id), "Wake up pilot!! You are destroying your homebase!" if base else "Wake up pilot!! You are killing your own!")
-		_push_msg(txt, 5.0)
+		oa_dub.message(id, txt, 5.0, _push_msg)
 		_log("Message(%d): %s" % [id, txt])
 
 # Etap 260 (R104): Destroy zestrzelonego samolotu — przy rozbiciu wraku (AirCraft 0x10003b1b…: 0x33 {1} → AfVehicle
@@ -3217,7 +3220,7 @@ func _push_msg(txt: String, dur: float) -> void:
 func _msg_loc(id: int, fallback: String) -> void:
 	# NfMission::AddMessage(tekst z NfMain+0x610[id] albo domyślny angielski, 2, 7 s) [kod]
 	var txt: String = texts.get(str(id), fallback)
-	_push_msg(txt, 7.0)
+	oa_dub.message(id, txt, 7.0, _push_msg)
 
 func _heal(frac: float, uid := 0) -> bool:
 	# SetHealth (132): min(zdrowie + frac·max, max), tylko gdy zdrowie < max [kod]
@@ -3549,7 +3552,7 @@ func door_shot(uid: int, shooter: int) -> void:
 				var id := 122 + int(i)
 				var txt: String = texts.get(str(id), "You need the %s key to open this door." % KEY_NAMES[i])
 				if messages.is_empty() or messages[-1]["text"] != txt:
-					_push_msg(txt, 5.0)
+					oa_dub.message(id, txt, 5.0, _push_msg)
 					_log("Message(%d): %s" % [id, txt])
 				return
 		_door(uid, "unlock")
@@ -3739,7 +3742,7 @@ func afs_call(fn: String, args: Array, _caller: int) -> Variant:
 		"Message":
 			var id := str(args[0])
 			var txt: String = texts.get(id, args[1])
-			_push_msg(txt, float(args[2]))
+			oa_dub.message(int(id), txt, float(args[2]), _push_msg)
 			_log("Message(%s): %s" % [id, txt])
 			return null
 		"Write":
@@ -5230,6 +5233,7 @@ func _end_choice(i: int) -> void:
 		_to_campaign("main")
 
 func _set_paused(on: bool) -> void:
+	oa_dub.pause_voice(on)
 	paused_menu = on
 	frozen = false
 	if on:

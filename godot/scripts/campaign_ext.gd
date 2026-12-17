@@ -34,7 +34,12 @@ var full_scroll := 0
 var full_photo := ""
 var _full_first := ""
 
+var oa_dub := preload("res://scripts/dubbing.gd").new()
+
 func _ready() -> void:
+	add_child(oa_dub)
+	oa_dub.changed.connect(queue_redraw)
+	visibility_changed.connect(_dub_visibility)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_load_common()
@@ -50,6 +55,13 @@ func open(side := "") -> void:
 	brief_scroll = 0
 	full = false
 	queue_redraw()
+	if OS.has_environment("OA_CAMP_FULL"):   # test Etapu 314: pełna odprawa od razu (odczyt dubbingu), OA_CAMP_SHOT=zrzut.png po 3 s
+		(func():
+			act("fullbrief")
+			if OS.has_environment("OA_CAMP_SHOT"):
+				await get_tree().create_timer(3.0).timeout
+				get_viewport().get_texture().get_image().save_png(OS.get_environment("OA_CAMP_SHOT"))
+				OaDisplay.quit(get_tree())).call_deferred()
 
 func _sd(c: int) -> String:
 	return String(CAMPS[c][0])
@@ -362,6 +374,19 @@ func _rich_draw_line(line: Array, pos: Vector2, f: Font, px: int, col: Color, lc
 func _cur_photo() -> String:
 	return full_photo if full_photo != "" else _full_first
 
+func _dub_visibility() -> void:
+	if not is_visible_in_tree():
+		oa_dub.stop()
+
+func _dub_key(section: String) -> String:
+	return "brief_%s%d_%s" % [_sd(camp), sel, section]
+
+func _dub_link(section: String, x: float, y: float, label: String, ink: Color) -> void:
+	if oa_dub.available(_dub_key(section)):
+		_z(R(x, y - 19, 146, 28), "section", section)
+		var col := C_RED if _hot("section", section) or oa_dub.current == _dub_key(section) else ink
+		_text(f_bar_b, P(x, y), label, fs(15), col)
+
 func _draw_full() -> void:
 	var b := _brief(camp, sel)
 	_full_first = ""
@@ -379,6 +404,8 @@ func _draw_full() -> void:
 	_shadow(pr, 12)
 	_paper(pr)
 	_text(f_type, pr.position + Vector2(36, 46) * _s, "%s %d · %s" % [L("MISJA", "MISSION"), sel, L(CAMPS[camp][1], CAMPS[camp][2]).to_upper()], fs(16), Color("6a6248"))
+	_dub_link("name", 425, 182, L("[1] Tytuł", "[1] Title"), C_INK)
+	_dub_link("outline", 562, 182, L("[2] Zarys", "[2] Outline"), C_INK)
 	var stamp := L("UKOŃCZONA", "COMPLETED") if done else L("ŚCIŚLE TAJNE", "TOP SECRET")
 	var sw := f_type.get_string_size(stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, fs(18)).x
 	var sr := Rect2(Vector2(pr.end.x - sw - 56 * _s, pr.position.y + 22 * _s), Vector2(sw + 24 * _s, 32 * _s))
@@ -459,10 +486,14 @@ func _draw_full() -> void:
 			continue
 		_draw_icon(String(g[0]), P(1030, y - 6), fs(24), Color("e3c97e"), false, 1.8)
 		_text(f_bar_b, P(1056, y), g[1], fs(14), Color("c8bf9f"))
+		var main_goal: bool = g[0] == "goal"
+		_dub_link("primary" if main_goal else "secondary", 1280, y, ("[3] " if main_goal else "[4] ") + L("Odsłuch", "Listen"), Color("e3c97e"))
 		for k in mini(3, gl.size()):
 			_rich_draw_line(gl[k], P(1056, y + 26 + k * 23), f_bar, fs(17), C_CREAM, Color("9fb0e8"))
 		y += 40 + 23 * mini(3, gl.size()) + 8
 	_btn(R(1000, 874, 300, 76), L("Wróć", "Back"), "fullback", false, 24, "back")
+	if oa_dub.available(_dub_key("text")) or oa_dub.current != "":
+		_btn(R(1310, 874, 200, 76), L("Odsłuch", "Listen") if oa_dub.current == "" else L("Stop", "Stop"), "listen", false, 21)
 	_btn(R(1520, 874, 360, 76), L("Start misji", "Start mission"), "start", true, 32, "play")
 
 func _wrap(f: Font, s: String, px: int, w: float) -> Array:
@@ -530,6 +561,11 @@ func _nav(e: InputEvent) -> void:
 	var handled := true
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_TAB:
 		act("camp", (camp + 1) % 2)
+	elif full and e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_V]:
+		if e.keycode == KEY_V:
+			act("listen")
+		else:
+			act("section", ["name", "outline", "primary", "secondary"][e.keycode - KEY_1])
 	elif e.is_action_pressed("ui_cancel"):
 		act("fullback" if full else "back")
 	elif e.is_action_pressed("ui_accept"):
@@ -562,7 +598,17 @@ func act(a: String, arg = null) -> void:
 		return
 	if OS.has_environment("OA_MENU_LOG"):
 		print("KAMPEXT akcja %s %s" % [a, str(arg)])
+	if a in ["back", "fullback", "start", "mission", "camp"]:
+		oa_dub.stop()
 	match a:
+		"listen":
+			if oa_dub.current != "":
+				oa_dub.stop()
+			elif full:
+				oa_dub.brief(_dub_key("text"))
+		"section":
+			if full and oa_dub.available(_dub_key(str(arg))):
+				oa_dub.brief(_dub_key(str(arg)))
 		"back":
 			fe.set("screen", "main")
 		"camp":
@@ -591,6 +637,7 @@ func act(a: String, arg = null) -> void:
 				full = true
 				full_scroll = 0
 				full_photo = ""
+				oa_dub.brief(_dub_key("text"))
 		"fullback":
 			full = false
 		"photo":

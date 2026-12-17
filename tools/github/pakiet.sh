@@ -13,7 +13,7 @@ tar --exclude='./work' --exclude='_to_delete' --exclude='./build' --exclude='./b
     --exclude='./godot/.godot' --exclude='./classic/godot/.godot' --exclude='*.so' --exclude='*.dll' \
     --exclude='./third_party/godot-cpp' --exclude='./tools/e[0-9]*' --exclude='./tools/docs_review_pre' \
     --exclude='__pycache__' --exclude='*.pyc' --exclude='./godot/tests/_mcp_*' --exclude='./godot/tests/_e29*' \
-    --exclude='./godot/override.cfg' -czf "$T" .
+    --exclude='./godot/override.cfg' --exclude='./godot/voice' --exclude='*.orig' --exclude='*.rej' -czf "$T" .
 cp "$T" "$R/work/github/oa_repo.tgz"
 rm -f "$T"
 ls -la "$R/work/github/oa_repo.tgz"

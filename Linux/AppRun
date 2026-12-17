@@ -22,9 +22,10 @@ PRJ="$DATA/projekt"
 if ! cmp -s "$S/WERSJA" "$PRJ/WERSJA" 2>/dev/null; then
   mkdir -p "$PRJ/godot" "$PRJ/work"
   # zawartość katalogu, nie katalog — gdy usunięcie się nie uda, cp nie tworzy podkatalogu w środku (Etap 266)
+  # Etap 314: + voice — lokalne paczki dubbingu (tylko w obrazie lokalnym, poza Git)
   # Poprawka (2026-12-02): także assets — własne modele, kamuflaże, dźwięki i ikony Rozszerzonej (Etapy 289–293);
   # wcześniej katalog nie trafiał do projektu roboczego i modele nowych maszyn były niewidoczne
-  for d in scripts scenes shaders tools bin assets; do [ -d "$S/godot/$d" ] || continue; rm -rf "$PRJ/godot/$d"; mkdir -p "$PRJ/godot/$d"; cp -rf "$S/godot/$d/." "$PRJ/godot/$d/"; done
+  for d in scripts scenes shaders tools bin assets voice; do [ -d "$S/godot/$d" ] || continue; rm -rf "$PRJ/godot/$d"; mkdir -p "$PRJ/godot/$d"; cp -rf "$S/godot/$d/." "$PRJ/godot/$d/"; done
   for f in "$S"/godot/*; do [ -f "$f" ] && cp -f "$f" "$PRJ/godot/"; done
   mkdir -p "$PRJ/godot/converted"
   # Classic 1.0 (Etap 278): osobny kod i osobne dane użytkownika (nazwa projektu „OpenAirfix”), zasoby wspólne

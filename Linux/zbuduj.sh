@@ -77,6 +77,7 @@ etap_appdir() {
   # dane wyprowadzone z kodu gry (paski statystyk samolotów) i lokalne ilustracje launchera — tylko w obrazie lokalnym
   [ -f "$P/work/research/aircraft_types.json" ] && cp "$P/work/research/aircraft_types.json" "$S/szablon/work/research/"
   [ -d "$P/work/launcher_art" ] && cp -r "$P/work/launcher_art" "$S/szablon/work/"
+  [ -d "$P/godot/voice" ] && cp -r "$P/godot/voice" "$S/szablon/godot/"   # Etap 314: dubbing (lokalnie, poza Git)
   date -u +%Y%m%d%H%M%S > "$S/szablon/WERSJA"
   cp "$L/AppRun" "$A/AppRun"; chmod +x "$A/AppRun"
   cp "$L/openairfix.desktop" "$A/"

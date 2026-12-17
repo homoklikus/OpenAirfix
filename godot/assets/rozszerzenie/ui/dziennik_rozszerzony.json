@@ -4,13 +4,23 @@
  "wpisy": [
   {
    "data": "17.12.2026",
+   "etap": 314,
+   "tytul": "Dubbing — obsługa paczek",
+   "tytul_en": "Voice-over packs",
+   "opis": "Odczyt odpraw i meldunków radiowych z lokalnych paczek głosowych, wybór języka w launcherze.",
+   "opis_en": "Briefings and radio messages read from local voice packs, language chosen in the launcher.",
+   "obraz": "",
+   "nowe": true
+  },
+  {
+   "data": "17.12.2026",
    "etap": 313,
    "tytul": "Nowy HUD w locie",
    "tytul_en": "New flight HUD",
    "opis": "Kompas, zegar i wynik u góry, prędkościomierz z gazem, nowy radar, celownik bombowy i znaki frakcji.",
    "opis_en": "Compass, clock and score on top, speed dial with throttle, new radar, bomb sight and faction badges.",
    "obraz": "f16",
-   "nowe": true
+   "nowe": false
   },
   {
    "data": "17.12.2026",
